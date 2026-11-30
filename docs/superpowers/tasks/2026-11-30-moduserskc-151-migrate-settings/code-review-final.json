@@ -1,0 +1,84 @@
+{
+  "decision": "request-changes",
+  "rationale": "All four lenses ran; standards not expected. Blocking: permission-name ambiguity (decision needed), mixed settings/config validation and blank-value override defects, two test gaps. Reachability verified in PasswordResetService/ForgottenUsernamePasswordService. 0 deferred, 6 filtered as noise (error handling, CQL quoting, limit, split regex, ref-equality, hard dependency).",
+  "confidence": "low",
+  "risk_flags": ["migration", "breaking-change"],
+  "business_review": [
+    {"kind": "story-ac", "item": "1. mod-settings value used; mod-configuration not consulted for it", "status": "pass", "notes": "Unit tests verifyNoInteractions(configurationService)"},
+    {"kind": "story-ac", "item": "2. No mod-settings entry -> mod-configuration fallback", "status": "pass", "notes": "missingCodes fallback and config path retained"},
+    {"kind": "story-ac", "item": "3. Neither source -> existing defaults", "status": "pass", "notes": "defaults unchanged"},
+    {"kind": "story-ac", "item": "4. All table keys read from mod-settings incl. forgotten alias fields", "status": "pass", "notes": "6 keys queried"},
+    {"kind": "story-ac", "item": "5. Base-url lookup unchanged", "status": "pass", "notes": "untouched"},
+    {"kind": "story-ac", "item": "6. Descriptor: settings 1.1 required, configuration 2.0 kept, handler permissions, read/write sets", "status": "partial", "notes": "Permission names end in .config.manage; spec says mod-settings.global.read.mod-users-bl"},
+    {"kind": "story-ac", "item": "7. Unit tests and wiremock ITs", "status": "pass", "notes": "Added; see test-gap findings"},
+    {"kind": "story-ac", "item": "8. README and NEWS updated", "status": "pass", "notes": "README section and NEWS v4.1.0 bullet"},
+    {"kind": "spec", "item": "Add GET settings/entries query to SettingsClient/SettingsService returning Map<key,value>", "status": "pass", "notes": "SettingsServiceTest asserts query"},
+    {"kind": "spec", "item": "Do not remove ConfigurationClient/Service or configuration interface", "status": "pass", "notes": "none removed"},
+    {"kind": "spec", "item": "Keep existing validation and API contracts", "status": "pass", "notes": "split regex preserved; no API changes"}
+  ],
+  "standards_review": [
+    {"kind": "commit-format", "status": "na", "notes": "No standards audit for this profile"},
+    {"kind": "code-quality", "status": "na", "notes": "No standards audit for this profile"},
+    {"kind": "security", "status": "na", "notes": "No standards audit for this profile"}
+  ],
+  "findings": [
+    {
+      "id": "CR-001",
+      "kind": "decision",
+      "severity": "critical",
+      "triage": "decision_needed",
+      "file": "descriptors/ModuleDescriptor-template.json",
+      "line": 102,
+      "title": "Settings permission name differs from spec",
+      "problem": "Handlers and permission sets use mod-settings.global.read/write.mod-users-bl.config.manage, while the spec names mod-settings.global.read.mod-users-bl. The spec is internally inconsistent about the verb suffix, and mod-settings authorises on the exact scope permission.",
+      "impact": "If the name does not match what mod-settings checks, every settings read is denied and the new path fails or silently falls to defaults. Unconfirmed against mod-settings.",
+      "recommendation": "Confirm the exact permission name mod-settings enforces for scope mod-users-bl and align the descriptor and spec."
+    },
+    {
+      "id": "CR-002",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "src/main/java/org/folio/uk/service/PasswordResetService.java",
+      "line": 128,
+      "title": "Blank setting value overrides legacy config",
+      "problem": "getPasswordResetConfigs treats any non-null settings value as present, including an empty string. The forgotten-fields path uses isNotBlank, so the two paths disagree.",
+      "impact": "A blank host or path setting overrides a valid legacy value and produces a broken reset link.",
+      "recommendation": "Use StringUtils.isNotBlank(value) so blank values fall back to mod-configuration."
+    },
+    {
+      "id": "CR-003",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "src/main/java/org/folio/uk/service/PasswordResetService.java",
+      "line": 134,
+      "title": "Required-config validation runs on legacy fetch only",
+      "problem": "When some settings are missing, getAllModuleConfigsValidated validates the legacy set alone, so required codes supplied by settings still make it throw. When all settings exist, validation is skipped.",
+      "impact": "Valid mixed settings/config setups fail with a missing-configuration error; validation is inconsistent across paths.",
+      "recommendation": "Fetch legacy configs without validation, merge, then validate required codes against the merged map."
+    },
+    {
+      "id": "CR-004",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "ForgottenPasswordEmailLinkIT",
+      "title": "IT does not verify fields override",
+      "problem": "postResetForgottenPassword_positive_settingsOverrideForgotPasswordLinkAndFields asserts only the link, not that forgottenPasswordFields from settings drove the user lookup.",
+      "impact": "If the settings override were ignored, the default query stub would likely still match and the test would pass.",
+      "recommendation": "Verify the users query received, or use a stub that matches only the settings-derived query."
+    },
+    {
+      "id": "CR-005",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "ForgottenUsernamePasswordServiceTest",
+      "title": "No test for username-fields settings key",
+      "problem": "Only the forgottenPasswordFields path has a settings test. Nothing covers recoverForgottenUsername selecting forgottenUsernameFields via the fieldAliases reference-equality check.",
+      "impact": "A swapped key or a broken identity check would silently read the wrong setting and every test would still pass.",
+      "recommendation": "Add a test stubbing getSettings(List.of(\"forgottenUsernameFields\")) and verifying the lookup uses those fields."
+    }
+  ]
+}
