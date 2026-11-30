@@ -56,7 +56,7 @@ class TenantInitMigrationIT extends BaseIntegrationTest {
 
     try {
       enableTenant(TENANT_NAME, stubs, () ->
-        assertThat(count(HttpMethod.POST, "/settings/entries")).isEqualTo(1));
+        assertThat(count(HttpMethod.POST, "/settings/entries")).isEqualTo(4));
     } finally {
       removeTenant(TENANT_NAME);
     }
