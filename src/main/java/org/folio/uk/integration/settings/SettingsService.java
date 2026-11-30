@@ -4,13 +4,17 @@ import static java.util.Optional.ofNullable;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.folio.uk.integration.settings.model.BaseUrlResponse;
 import org.folio.uk.integration.settings.model.SettingsEntry;
+import org.folio.uk.integration.settings.model.SettingsEntryRequest;
 import org.folio.uk.service.PasswordResetSetting;
 import org.springframework.stereotype.Service;
 
@@ -32,20 +36,38 @@ public class SettingsService {
    */
   public Map<String, String> getSettings(Collection<String> keys) {
     var result = new HashMap<String, String>();
+    for (SettingsEntry item : findEntries(keys)) {
+      if (item.value() != null) {
+        result.put(item.key(), item.value());
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Returns those of the given keys that already have an entry in scope mod-users-bl.
+   */
+  public Set<String> getExistingKeys(Collection<String> keys) {
+    return findEntries(keys).stream().map(SettingsEntry::key).collect(Collectors.toSet());
+  }
+
+  /**
+   * Creates a global entry of scope mod-users-bl.
+   */
+  public void createEntry(String key, String value) {
+    settingsClient.createEntry(new SettingsEntryRequest(UUID.randomUUID(), PasswordResetSetting.SCOPE, key, value));
+  }
+
+  private List<SettingsEntry> findEntries(Collection<String> keys) {
     if (keys.isEmpty()) {
-      return result;
+      return List.of();
     }
     var keysQuery = keys.stream().map(key -> "key==" + key).collect(Collectors.joining(" or "));
     var query = "scope==" + PasswordResetSetting.SCOPE + " and (" + keysQuery + ")";
     var response = settingsClient.getEntries(query, keys.size());
     if (response == null || response.items() == null) {
-      return result;
+      return List.of();
     }
-    for (SettingsEntry item : response.items()) {
-      if (item != null && item.key() != null && item.value() != null) {
-        result.put(item.key(), item.value());
-      }
-    }
-    return result;
+    return response.items().stream().filter(item -> item != null && item.key() != null).toList();
   }
 }
