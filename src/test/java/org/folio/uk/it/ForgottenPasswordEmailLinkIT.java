@@ -119,7 +119,7 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
 
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-diku-users-notfound.json")
-  @WireMockStub(scripts = "/wiremock/stubs/users/query-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/users/query-diku-user-by-email.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")

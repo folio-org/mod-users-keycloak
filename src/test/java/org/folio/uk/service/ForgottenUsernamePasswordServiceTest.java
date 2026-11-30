@@ -143,6 +143,20 @@ class ForgottenUsernamePasswordServiceTest {
   }
 
   @Test
+  void recoverForgottenUsername_positive_locateUserBySettingsSkipsConfiguration() {
+    when(settingsService.getSettings(List.of("forgottenUsernameFields")))
+      .thenReturn(Map.of("forgottenUsernameFields", "personal.email,personal.phone"));
+    when(userService.findUsers(anyString(), anyInt()))
+      .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
+    when(userTenantsClient.getOne()).thenReturn(new UserTenantCollection().totalRecords(0));
+
+    service.recoverForgottenUsername(new Identifier().id("test"));
+
+    verify(userService).findUsers(eq("personal.email==\"test\" or personal.phone==\"test\""), eq(2));
+    verifyNoInteractions(configurationService);
+  }
+
+  @Test
   void recoverForgottenUsername_positive_locateUserByDefaultConfigs() {
     mockSingleTenantMode(FORGOTTEN_USERNAME_ALIASES);
     when(userService.findUsers(anyString(), anyInt()))

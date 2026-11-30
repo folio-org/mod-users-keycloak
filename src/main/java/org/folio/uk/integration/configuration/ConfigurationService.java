@@ -33,6 +33,10 @@ public class ConfigurationService {
     return convertConfigsToMap(configurations);
   }
 
+  public Map<String, String> getAllModuleConfigs(String moduleName) {
+    return convertConfigsToMap(configurationClient.lookupConfigByModuleName(moduleName));
+  }
+
   public Map<String, String> getAllModuleConfigsValidated(String moduleName, Collection<String> expectedCodes) {
     var configurations = configurationClient.lookupConfigByModuleName(moduleName);
     if (!containsCodes(configurations, expectedCodes)) {

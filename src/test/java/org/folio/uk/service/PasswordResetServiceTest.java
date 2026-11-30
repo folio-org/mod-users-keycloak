@@ -189,6 +189,17 @@ class PasswordResetServiceTest {
       "http://localhost:3000/cfg-fp");
   }
 
+  @Test
+  void sendPasswordRestLink_positive_blankSettingFallsBackToConfiguration() {
+    mockPasswordExists(true);
+    when(settingsService.getSettings(anyCollection())).thenReturn(Map.of("resetPasswordPath", "  "));
+    mockForgotPasswordConfigs(Map.of("RESET_PASSWORD_UI_PATH", "/cfg-rp"));
+
+    var link = service.sendPasswordRestLink(USER_ID);
+
+    assertThat(link).isEqualTo("http://localhost:3000/cfg-rp/reset-token?tenant=diku");
+  }
+
   private void mockPasswordExists(Boolean passwordExists) {
     var created = new PasswordResetActionCreated();
     created.setPasswordExists(passwordExists);
@@ -196,7 +207,7 @@ class PasswordResetServiceTest {
   }
 
   private void mockForgotPasswordConfigs(Map<String, String> configs) {
-    when(configurationService.getAllModuleConfigsValidated(anyString(), anyCollection())).thenReturn(configs);
+    when(configurationService.getAllModuleConfigs(anyString())).thenReturn(configs);
   }
 
   private String captureForgotPasswordLink(String expectedEvent) {

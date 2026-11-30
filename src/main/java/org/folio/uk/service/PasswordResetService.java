@@ -3,6 +3,7 @@ package org.folio.uk.service;
 import static java.lang.Boolean.parseBoolean;
 import static org.folio.uk.domain.dto.ErrorCode.LINK_EXPIRED;
 import static org.folio.uk.domain.dto.ErrorCode.LINK_INVALID;
+import static org.folio.uk.domain.dto.ErrorCode.NOT_FOUND_ERROR;
 import static org.folio.uk.domain.dto.ErrorCode.USER_ABSENT_USERNAME;
 import static org.folio.uk.domain.dto.ErrorCode.USER_NOT_FOUND;
 import static org.folio.uk.utils.DateConversionUtils.convertDateToMillisecondsOrElseThrow;
@@ -125,17 +126,26 @@ public class PasswordResetService {
     var missingCodes = new ArrayList<String>();
     for (var setting : settings) {
       var value = settingValues.get(setting.getKey());
-      if (value != null) {
+      if (StringUtils.isNotBlank(value)) {
         configMap.put(setting.getLegacyCode(), value);
       } else {
         missingCodes.add(setting.getLegacyCode());
       }
     }
     if (!missingCodes.isEmpty()) {
-      var legacy = configurationService.getAllModuleConfigsValidated(MODULE_NAME, GENERATE_LINK_REQUIRED_CONFIGURATION);
+      var legacy = configurationService.getAllModuleConfigs(MODULE_NAME);
       missingCodes.stream().filter(legacy::containsKey).forEach(code -> configMap.put(code, legacy.get(code)));
     }
+    validateRequiredConfigs(configMap);
     return configMap;
+  }
+
+  private static void validateRequiredConfigs(Map<String, String> configMap) {
+    if (!configMap.keySet().containsAll(GENERATE_LINK_REQUIRED_CONFIGURATION)) {
+      var message = String.format("Configuration for module %s does not contain all required codes:%s",
+        MODULE_NAME, GENERATE_LINK_REQUIRED_CONFIGURATION);
+      throw new UnprocessableEntityException(message, NOT_FOUND_ERROR);
+    }
   }
 
   private String getGeneratedLink(Map<String, String> configMap, String token) {
