@@ -97,7 +97,6 @@
             "users.edit",
             "users.item.put",
             "perms.users.item.put",
-            "configuration.entries.collection.get",
             "mod-settings.entries.collection.get",
             "mod-settings.global.read.mod-users-bl.config.manage",
             "users.collection.get",
@@ -116,7 +115,6 @@
             "users.edit",
             "users.item.put",
             "perms.users.item.put",
-            "configuration.entries.collection.get",
             "mod-settings.entries.collection.get",
             "mod-settings.global.read.mod-users-bl.config.manage",
             "users.collection.get",
@@ -131,7 +129,6 @@
           "permissionsDesired": [],
           "modulePermissions": [
             "users.item.get",
-            "configuration.entries.collection.get",
             "mod-settings.entries.collection.get",
             "mod-settings.global.read.mod-users-bl.config.manage",
             "login.password-reset-action.post",
@@ -193,7 +190,13 @@
       "interfaceType" : "system",
       "handlers" : [ {
         "methods" : [ "POST" ],
-        "pathPattern" : "/_/tenant"
+        "pathPattern" : "/_/tenant",
+        "modulePermissions" : [
+          "configuration.entries.collection.get",
+          "mod-settings.entries.item.post",
+          "mod-settings.entries.collection.get",
+          "mod-settings.global.write.mod-users-bl.config.manage"
+        ]
       }, {
         "methods" : [ "GET", "DELETE" ],
         "pathPattern" : "/_/tenant/{id}"
@@ -212,10 +215,6 @@
     {
       "id" : "login",
       "version" : "7.3"
-    },
-    {
-      "id": "configuration",
-      "version": "2.0"
     },
     {
       "id": "settings",
@@ -259,6 +258,10 @@
     }
   ],
   "optional" : [
+    {
+      "id": "configuration",
+      "version": "2.0"
+    },
     {
       "id": "notify",
       "version": "2.0"
