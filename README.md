@@ -19,7 +19,7 @@ Version 2.0. See the file "[LICENSE](LICENSE)" for more information.
     * [Vault](#vault)
     * [Folio Secure Store Proxy (FSSP)](#folio-secure-store-proxy-fssp)
   * [Keycloak environment variables](#keycloak-environment-variables)
-  * [mod-configuration properties](#mod-configuration-properties)
+  * [mod-settings and mod-configuration properties](#mod-settings-and-mod-configuration-properties)
 * [Loading of client IDs/secrets](#loading-of-client-idssecrets)
 
 ## Introduction
@@ -192,7 +192,44 @@ Keycloak all configuration properties: https://www.keycloak.org/server/all-confi
 | KC_CLIENT_TLS_TRUSTSTORE_PASSWORD | Truststore password for keycloak clients.                                                                                                                                  |
 | KC_CLIENT_TLS_TRUSTSTORE_TYPE     | Truststore file type for keycloak clients.                                                                                                                                 |
 
-### mod-configuration properties
+### mod-settings and mod-configuration properties
+
+Password reset and forgotten username/password properties are read from `mod-settings` first (scope `mod-users-bl`).
+For every key that has no entry in `mod-settings`, the legacy `mod-configuration` value (module `USERSBL`) is used as
+a fallback, then the default value.
+
+#### mod-settings (preferred)
+
+Request example:
+
+```HTTP
+POST /settings/entries HTTP/1.1
+Host: <gateway>
+x-okapi-tenant: <tenant_name>
+x-okapi-token: <auth-token>
+
+{
+  "scope": "mod-users-bl",
+  "key": "resetPasswordLinkExpirationTime",
+  "value": "24"
+}
+```
+
+| Key                                   | Legacy mod-configuration code               | Description                                                                                                                                                                       |
+|:--------------------------------------|:--------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| resetPasswordHost                     | FOLIO_HOST                                  | Host used in the forgot-password link                                                                                                                                             |
+| resetPasswordPath                     | RESET_PASSWORD_UI_PATH                      | Reset password UI path                                                                                                                                                            |
+| forgotPasswordPath                    | FORGOT_PASSWORD_UI_PATH                     | Forgot password UI path                                                                                                                                                           |
+| resetPasswordLinkExpirationTime       | RESET_PASSWORD_LINK_EXPIRATION_TIME         | Reset link expiration duration                                                                                                                                                    |
+| resetPasswordLinkExpirationUnitOfTime | RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME | Reset link expiration unit                                                                                                                                                        |
+| putResetTokenInQueryParams            | PUT_RESET_TOKEN_IN_QUERY_PARAMS             | `true` to pass the token as a query parameter                                                                                                                                     |
+| forgottenUsernameFields               | userName/phoneNumber/email aliases          | User field paths used to locate a user for forgotten username, separated by any non `[\w.]` characters, e.g. `personal.email,personal.phone`. Replaces the whole alias list.     |
+| forgottenPasswordFields               | userName/phoneNumber/email aliases          | Same as above, for forgotten password, e.g. `personal.email,personal.phone,username`                                                                                              |
+
+Required permissions: `mod-settings.global.read.mod-users-bl.config.manage` to read and
+`mod-settings.global.write.mod-users-bl.config.manage` to write entries.
+
+#### mod-configuration (fallback)
 
 Configuration properties must be created for a module: `USERSBL`
 

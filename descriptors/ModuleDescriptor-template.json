@@ -98,6 +98,8 @@
             "users.item.put",
             "perms.users.item.put",
             "configuration.entries.collection.get",
+            "mod-settings.entries.collection.get",
+            "mod-settings.global.read.mod-users-bl.config.manage",
             "users.collection.get",
             "users.item.get",
             "login.password-reset-action.post",
@@ -115,6 +117,8 @@
             "users.item.put",
             "perms.users.item.put",
             "configuration.entries.collection.get",
+            "mod-settings.entries.collection.get",
+            "mod-settings.global.read.mod-users-bl.config.manage",
             "users.collection.get",
             "notify.users.item.post",
             "notify.item.post"
@@ -128,6 +132,8 @@
           "modulePermissions": [
             "users.item.get",
             "configuration.entries.collection.get",
+            "mod-settings.entries.collection.get",
+            "mod-settings.global.read.mod-users-bl.config.manage",
             "login.password-reset-action.post",
             "notify.users.item.post",
             "notify.item.post",
@@ -212,6 +218,10 @@
       "version": "2.0"
     },
     {
+      "id": "settings",
+      "version": "1.1"
+    },
+    {
       "id": "password-validator",
       "version": "1.0"
     },
@@ -267,6 +277,16 @@
     }
   ],
   "permissionSets": [
+    {
+      "description": "Read mod-users-bl scoped settings used by password reset and forgotten username/password",
+      "displayName": "mod-settings - read mod-users-bl config",
+      "permissionName": "mod-settings.global.read.mod-users-bl.config.manage"
+    },
+    {
+      "description": "Write mod-users-bl scoped settings used by password reset and forgotten username/password",
+      "displayName": "mod-settings - write mod-users-bl config",
+      "permissionName": "mod-settings.global.write.mod-users-bl.config.manage"
+    },
     {
       "description": "Create a new Users Migration",
       "displayName": "Users (keycloak) - create new migration",
