@@ -27,6 +27,7 @@ import org.folio.uk.domain.dto.UserTenantCollection;
 import org.folio.uk.domain.dto.Users;
 import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.notify.NotificationService;
+import org.folio.uk.integration.settings.SettingsService;
 import org.folio.uk.integration.users.UserTenantsClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,6 +53,7 @@ class ForgottenUsernamePasswordServiceTest {
 
   @InjectMocks private ForgottenUsernamePasswordService service;
   @Mock private ConfigurationService configurationService;
+  @Mock private SettingsService settingsService;
   @Mock private PasswordResetService passwordResetService;
   @Mock private NotificationService notificationService;
   @Mock private UserService userService;
@@ -71,6 +73,20 @@ class ForgottenUsernamePasswordServiceTest {
 
     verify(userService).findUsers(eq("personal.phone==\"te\\*st\""), eq(2));
     verify(passwordResetService).sendPasswordRestLink(eq(TEST_USER_ID));
+  }
+
+  @Test
+  void resetForgottenPassword_positive_locateUserBySettingsSkipsConfiguration() {
+    when(settingsService.getSettings(List.of("forgottenPasswordFields")))
+      .thenReturn(Map.of("forgottenPasswordFields", "personal.email,username"));
+    when(userTenantsClient.getOne()).thenReturn(new UserTenantCollection().totalRecords(0));
+    when(userService.findUsers(anyString(), anyInt()))
+      .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
+
+    service.resetForgottenPassword(new Identifier().id("test"));
+
+    verify(userService).findUsers(eq("personal.email==\"test\" or username==\"test\""), eq(2));
+    verifyNoInteractions(configurationService);
   }
 
   @Test
