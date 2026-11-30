@@ -192,13 +192,30 @@ Keycloak all configuration properties: https://www.keycloak.org/server/all-confi
 | KC_CLIENT_TLS_TRUSTSTORE_PASSWORD | Truststore password for keycloak clients.                                                                                                                                  |
 | KC_CLIENT_TLS_TRUSTSTORE_TYPE     | Truststore file type for keycloak clients.                                                                                                                                 |
 
-### mod-settings and mod-configuration properties
+### mod-settings properties
 
-Password reset and forgotten username/password properties are read from `mod-settings` first (scope `mod-users-bl`).
-For every key that has no entry in `mod-settings`, the legacy `mod-configuration` value (module `USERSBL`) is used as
-a fallback, then the default value.
+Password reset and forgotten username/password properties are read from `mod-settings` (scope `mod-users-bl`). When a
+key has no entry, the default value is used. The module no longer reads `mod-configuration` at runtime.
 
-#### mod-settings (preferred)
+#### Tenant-init migration from mod-configuration
+
+On every tenant enable/upgrade (`POST /_/tenant`) the module copies eligible `mod-configuration` entries (module
+`USERSBL`) into `mod-settings`, as the last step of tenant initialization:
+
+* only enabled entries with a non-blank value and a known code are copied; the legacy code to key mapping is in the
+  table below;
+* the forgotten username/password aliases (`userName`, `phoneNumber`, `email`) are merged, comma separated, into
+  `forgottenUsernameFields`/`forgottenPasswordFields`, using only the enabled aliases;
+* a key that already exists in `mod-settings` is never overwritten, so the migration is idempotent and is retried on
+  each upgrade; there is no done-marker;
+* any failure (for example `mod-configuration` unavailable or a `403` from `mod-settings`) is only logged as a warning
+  and never fails the tenant call.
+
+The `_tenant` handler needs `configuration.entries.collection.get`, `mod-settings.entries.item.post`,
+`mod-settings.entries.collection.get` and `mod-settings.global.write.mod-users-bl.config.manage`; `configuration` is an
+optional interface.
+
+#### mod-settings
 
 Request example:
 
@@ -229,38 +246,15 @@ x-okapi-token: <auth-token>
 Required permissions: `mod-settings.global.read.mod-users-bl.config.manage` to read and
 `mod-settings.global.write.mod-users-bl.config.manage` to write entries.
 
-#### mod-configuration (fallback)
+#### Default values
 
-Configuration properties must be created for a module: `USERSBL`
-
-Request example:
-
-```HTTP
-POST /configurations/entries HTTP/1.1
-Host: <gateway>
-x-okapi-tenant: <tenant_name>
-x-okapi-token: <auth-token>
-
-{
-  "module": "USERSBL",
-  "configName": "resetPassword",
-  "code": "RESET_PASSWORD_LINK_EXPIRATION_TIME",
-  "description": "A duration value when the reset password token will be expired",
-  "default": true,
-  "enabled": true,
-  "value": "24"
-}
-```
-
-> **_NOTE:_** Fields `code` and `value` are mandatory, if any of them are not specified - default value will be used.
-
-| Name                                        |   Default value    | Description                                                                                                                                       |
-|:--------------------------------------------|:------------------:|:--------------------------------------------------------------------------------------------------------------------------------------------------|
-| RESET_PASSWORD_UI_PATH                      |  /reset-password   | UI path, added to the base URL, took value firstly from `mod-configuration`, then from application property `reset-password.ui-path.default`      |
-| RESET_PASSWORD_LINK_EXPIRATION_TIME         |         24         | A duration value when the reset password token will be expired                                                                                    |
-| RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME |       hours        | A duration unit when the reset password token will be expired                                                                                     |
-| PUT_RESET_TOKEN_IN_QUERY_PARAMS             |       false        | Defines if reset token will be included in the path (if value is not set or set as `false`) or as a query parameter (if value is set to a `true`) |
-| FORGOT_PASSWORD_UI_PATH                     |  /forgot-password  | UI path, added to the base URL, took value firstly from `mod-configuration`, then from application property `forgot-password.ui-path.default`     |
+| Key                                   |   Default value    | Description                                                                                                                                       |
+|:--------------------------------------|:------------------:|:--------------------------------------------------------------------------------------------------------------------------------------------------|
+| resetPasswordPath                     |  /reset-password   | UI path, added to the base URL; default comes from application property `reset-password.ui-path.default`                                          |
+| resetPasswordLinkExpirationTime       |         24         | A duration value when the reset password token will be expired                                                                                    |
+| resetPasswordLinkExpirationUnitOfTime |       hours        | A duration unit when the reset password token will be expired                                                                                     |
+| putResetTokenInQueryParams            |       false        | Defines if reset token will be included in the path (if value is not set or set as `false`) or as a query parameter (if value is set to a `true`) |
+| forgotPasswordPath                    |  /forgot-password  | UI path, added to the base URL; default comes from application property `forgot-password.ui-path.default`                                         |
 
 ## Loading of client IDs/secrets
 

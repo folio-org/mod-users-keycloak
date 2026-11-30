@@ -1,6 +1,6 @@
 ## Version `v4.1.0` (in progress)
 ### Changes:
-* Read password reset and forgotten username/password settings from mod-settings with mod-configuration fallback (MODUSERSKC-151)
+* Read password reset and forgotten username/password settings from mod-settings only; migrate eligible mod-configuration entries to mod-settings on tenant init (MODUSERSKC-151)
 * Users expiration field not working for eureka (MODUSERSKC-154)
 * Delete the Log4j configuration so the logging settings are automatically inherited from `folio-spring-base`. (EUREKA-889)
 * Upgrade dependencies for Kafka 4.2 compatibility in mod-users-keycloak (MODUSERSKC-161)
