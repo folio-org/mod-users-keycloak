@@ -35,7 +35,8 @@ class ConfigurationServiceTest {
   void getEntries_positive_returnsAllConfigsIncludingDisabled() {
     var enabled = config("A", "1");
     var disabled = config("B", "2").withEnabled(false);
-    when(configurationClient.lookupConfigByModuleName(MODULE_NAME)).thenReturn(configurations(enabled, disabled));
+    when(configurationClient.queryEntries("module==" + MODULE_NAME, 1000))
+      .thenReturn(configurations(enabled, disabled));
 
     assertThat(configurationService.getEntries(MODULE_NAME)).containsExactly(enabled, disabled);
   }

@@ -142,7 +142,7 @@ class ConfigurationToSettingsMigrationServiceTest {
 
     service.migrate();
 
-    verify(settingsService, never()).createEntry("resetPasswordPath", "/rp");
+    verify(settingsService).createEntry("resetPasswordPath", "/rp");
   }
 
   private static Config config(String code, String value, Boolean enabled) {

@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 @Log4j2
 @RequiredArgsConstructor
 public class ConfigurationService {
+  private static final int MAX_ENTRIES = 1000;
+
   private final ConfigurationClient configurationClient;
 
   public Map<String, String> queryModuleConfigsByCodes(String moduleName, Collection<String> codes) {
@@ -35,7 +37,7 @@ public class ConfigurationService {
   }
 
   public List<Config> getEntries(String moduleName) {
-    return toStream(configurationClient.lookupConfigByModuleName(moduleName).getConfigs()).toList();
+    return toStream(configurationClient.queryEntries("module==" + moduleName, MAX_ENTRIES).getConfigs()).toList();
   }
 
   public Map<String, String> getAllModuleConfigs(String moduleName) {

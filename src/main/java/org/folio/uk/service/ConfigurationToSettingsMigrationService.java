@@ -40,12 +40,21 @@ public class ConfigurationToSettingsMigrationService {
       var existingKeys = settingsService.getExistingKeys(candidates.keySet());
       for (var entry : candidates.entrySet()) {
         if (!existingKeys.contains(entry.getKey())) {
-          settingsService.createEntry(entry.getKey(), entry.getValue());
+          createQuietly(entry.getKey(), entry.getValue());
         }
       }
     } catch (RuntimeException e) {
       log.warn("Failed to migrate mod-configuration entries to mod-settings for tenant {}: {}",
         folioExecutionContext.getTenantId(), e.getMessage());
+    }
+  }
+
+  private void createQuietly(String key, String value) {
+    try {
+      settingsService.createEntry(key, value);
+    } catch (RuntimeException e) {
+      log.warn("Failed to migrate setting {} to mod-settings for tenant {}", key,
+        folioExecutionContext.getTenantId(), e);
     }
   }
 
