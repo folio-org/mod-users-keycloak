@@ -67,6 +67,7 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-diku-users-notfound.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/query-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-diku-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
@@ -84,6 +85,7 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-diku-users-notfound.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/query-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-diku-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-forgot-password-configs-custom.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
@@ -101,6 +103,7 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-diku-users-notfound.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/query-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-diku-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
@@ -112,6 +115,24 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
     var notification = captureSentNotification();
     assertThat(notification.getEventConfigName()).isEqualTo(CREATE_PASSWORD_EVENT);
     assertValidForgotPasswordLink(notification, DEFAULT_FORGOT_PASSWORD_LINK);
+  }
+
+  @Test
+  @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-diku-users-notfound.json")
+  @WireMockStub(scripts = "/wiremock/stubs/users/query-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-forgotten-fields.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-reset-overrides.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
+  @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
+  @WireMockStub(scripts = "/wiremock/stubs/notify/create-password-reset-notification.json")
+  void postResetForgottenPassword_positive_settingsOverrideForgotPasswordLinkAndFields() throws Exception {
+    callResetForgottenPassword("diku_admin").andExpect(status().isNoContent());
+
+    var notification = captureSentNotification();
+    assertValidForgotPasswordLink(notification, "http://settings-host/settings/forgot");
   }
 
   private Notification captureSentNotification() {

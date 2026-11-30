@@ -1,0 +1,15 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/settings/entries",
+    "queryParameters": { "query": { "contains": "forgottenPasswordFields" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": { "items": [ { "key": "forgottenPasswordFields", "value": "username,personal.email" } ], "resultInfo": { "totalRecords": 1 } }
+  }
+}

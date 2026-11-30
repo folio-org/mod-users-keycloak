@@ -36,6 +36,7 @@ public class ForgottenUsernamePasswordIT extends BaseIntegrationTest {
 
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/users/query-test1-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-users-notfound.json")
   public void postResetForgottenPassword_positive() throws Exception {
@@ -53,6 +54,7 @@ public class ForgottenUsernamePasswordIT extends BaseIntegrationTest {
   })
   void postResetForgottenPassword_negative(String userStub, String userId) throws Exception {
     wmAdminClient.addStubMapping(TestUtils.readString(userStub));
+    wmAdminClient.addStubMapping(TestUtils.readString("wiremock/stubs/settings/get-entries-empty.json"));
     wmAdminClient.addStubMapping(TestUtils.readString("wiremock/stubs/config/get-forgottenData-configs.json"));
     wmAdminClient.addStubMapping(TestUtils.readString("wiremock/stubs/user-tenants/query-users-notfound.json"));
 
@@ -65,6 +67,7 @@ public class ForgottenUsernamePasswordIT extends BaseIntegrationTest {
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/notify/send-forgotten-username-notification.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/query-test1-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-users-notfound.json")
   public void postRecoverForgottenUsername_positive() throws Exception {
@@ -74,6 +77,7 @@ public class ForgottenUsernamePasswordIT extends BaseIntegrationTest {
 
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/users/query-user-multiplefound.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-users-notfound.json")
   public void postRecoverForgottenUsername_negative_multipleUsersFound() throws Exception {
@@ -83,6 +87,7 @@ public class ForgottenUsernamePasswordIT extends BaseIntegrationTest {
 
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/users/query-users-notfound.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-users-notfound.json")
   void postRecoverForgottenUsername_negative_notFoundUser() throws Exception {
@@ -92,6 +97,7 @@ public class ForgottenUsernamePasswordIT extends BaseIntegrationTest {
 
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/users/query-inactive-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/config/get-forgottenData-configs.json")
   @WireMockStub(scripts = "/wiremock/stubs/user-tenants/query-users-notfound.json")
   public void postRecoverForgottenUsername_negative_inactiveUser() throws Exception {
