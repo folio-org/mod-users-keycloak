@@ -32,6 +32,15 @@ class ConfigurationServiceTest {
   @Mock private ConfigurationClient configurationClient;
 
   @Test
+  void getEntries_positive_returnsAllConfigsIncludingDisabled() {
+    var enabled = config("A", "1");
+    var disabled = config("B", "2").withEnabled(false);
+    when(configurationClient.lookupConfigByModuleName(MODULE_NAME)).thenReturn(configurations(enabled, disabled));
+
+    assertThat(configurationService.getEntries(MODULE_NAME)).containsExactly(enabled, disabled);
+  }
+
+  @Test
   void getAllModuleConfigsValidated_positive() {
     var config = config("TEST_CODE", "test-value");
     when(configurationClient.lookupConfigByModuleName(MODULE_NAME)).thenReturn(configurations(config));

@@ -2,6 +2,7 @@ package org.folio.uk.service;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -38,6 +39,8 @@ class UsersTenantServiceTest {
   @Mock private KafkaAdminService kafkaAdminService;
   @Mock private TenantModuleVersionService tenantModuleVersionService;
 
+  @Mock private ConfigurationToSettingsMigrationService migrationService;
+
   @InjectMocks private UsersTenantService service;
 
   @Test
@@ -49,6 +52,21 @@ class UsersTenantServiceTest {
     verify(realmService).setupRealm();
     verify(kafkaAdminService).restartEventListeners();
     verify(tenantModuleVersionService).markCurrentVersion();
+    verify(migrationService).migrate();
+  }
+
+  @Test
+  void afterTenantUpdate_migrationRuns_afterExistingSteps() {
+    service.afterTenantUpdate(TENANT_ATTRIBUTES);
+
+    var order = inOrder(tokenService, systemUserService, realmService, kafkaAdminService,
+      tenantModuleVersionService, migrationService);
+    order.verify(tokenService).renewToken();
+    order.verify(systemUserService).create();
+    order.verify(realmService).setupRealm();
+    order.verify(kafkaAdminService).restartEventListeners();
+    order.verify(tenantModuleVersionService).markCurrentVersion();
+    order.verify(migrationService).migrate();
   }
 
   @Test
@@ -57,7 +75,7 @@ class UsersTenantServiceTest {
 
     assertThatThrownBy(() -> service.afterTenantUpdate(TENANT_ATTRIBUTES));
 
-    verifyNoInteractions(systemUserService, realmService, kafkaAdminService);
+    verifyNoInteractions(systemUserService, realmService, kafkaAdminService, migrationService);
   }
 
   @Test

@@ -5,6 +5,7 @@ import static org.folio.common.utils.CollectionUtils.toStream;
 import static org.folio.uk.domain.dto.ErrorCode.NOT_FOUND_ERROR;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,10 @@ public class ConfigurationService {
       configurationClient.lookupConfigByModuleNameAndQuery(moduleName, codesQuery.toString(), codes.size());
 
     return convertConfigsToMap(configurations);
+  }
+
+  public List<Config> getEntries(String moduleName) {
+    return toStream(configurationClient.lookupConfigByModuleName(moduleName).getConfigs()).toList();
   }
 
   public Map<String, String> getAllModuleConfigs(String moduleName) {
