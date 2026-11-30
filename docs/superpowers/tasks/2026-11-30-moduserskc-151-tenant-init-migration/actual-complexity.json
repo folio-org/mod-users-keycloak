@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "generated": "2026-11-30T00:00:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 4, "label": "L" },
+    "requirements_clarity": { "score": 3, "label": "M" },
+    "technical_risk":       { "score": 4, "label": "L" },
+    "file_change_estimate": { "score": 6, "label": "XXL" },
+    "dependencies":         { "score": 1, "label": "XS" },
+    "affected_layers":      { "score": 3, "label": "M" }
+  },
+  "total": 21,
+  "size": "L",
+  "band_range": "21-26",
+  "files_changed": 64,
+  "routing": "brainstorming",
+  "key_reasoning": [
+    { "dimension": "component_scope", "reason": "Settings client/service/models, ConfigurationService, new ConfigurationToSettingsMigrationService, UsersTenantService, PasswordResetService and ForgottenUsernamePasswordService all changed." },
+    { "dimension": "technical_risk", "reason": "Data migration of USERSBL entries between mod-configuration and mod-settings at tenant init; fallback removal is behavior-changing and needs an IT (TenantInitMigrationIT)." },
+    { "dimension": "file_change_estimate", "reason": "64 files per diffstat (XXL by count), though about 30 are wiremock stub JSON fixtures and about 9 are task artifacts; real main/docs files about 15." }
+  ],
+  "red_flags_applied": [
+    "Requires data migration: Technical Risk and File Changes bumped"
+  ],
+  "split_recommendation": null
+}

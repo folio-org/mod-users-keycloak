@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "Remove mod-configuration fallback and migrate USERSBL entries to mod-settings during tenant initialization in mod-users-keycloak.",
+  "generated": "2026-11-30T00:00:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 4, "label": "L" },
+    "requirements_clarity": { "score": 3, "label": "M" },
+    "technical_risk":       { "score": 4, "label": "L" },
+    "file_change_estimate": { "score": 5, "label": "XL" },
+    "dependencies":         { "score": 2, "label": "S" },
+    "affected_layers":      { "score": 3, "label": "M" }
+  },
+  "total": 21,
+  "size": "L",
+  "size_legend": {
+    "XS": "6-9 — < half day — plan directly",
+    "S": "10-14 — 1 day — plan directly",
+    "M": "15-20 — 2-3 days — brainstorm first",
+    "L": "21-26 — 4-5 days — brainstorm first",
+    "XL": "27-31 — > 1 sprint — recommend splitting",
+    "XXL": "32-36 — > 1 sprint — must split"
+  },
+  "routing": "brainstorming",
+  "key_reasoning": [
+    { "dimension": "component_scope", "reason": "UsersTenantService hook, SettingsClient write path, retained mod-configuration read client, PasswordResetService and ForgottenUsernamePasswordService cleanup, module descriptor." },
+    { "dimension": "technical_risk", "reason": "No precedent for config-to-settings migration; mod-settings returns 403 on duplicates (ambiguous with permission failure) so idempotency needs GET-then-POST; _tenant permissions and failure semantics unverified. Closest pattern is the existing afterTenantUpdate hook, which does not cover permission context for outbound calls." },
+    { "dimension": "file_change_estimate", "reason": "About 8-12 main files plus 10-20 tests and stubs (11 config stubs, 4 unit tests, ITs), README, NEWS." }
+  ],
+  "red_flags_applied": [],
+  "split_recommendation": null
+}
