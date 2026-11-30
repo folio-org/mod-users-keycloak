@@ -9,7 +9,6 @@ import static org.folio.uk.domain.dto.ErrorCode.USER_NOT_FOUND;
 import static org.folio.uk.utils.DateConversionUtils.convertDateToMillisecondsOrElseThrow;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +22,6 @@ import org.folio.spring.FolioExecutionContext;
 import org.folio.uk.domain.dto.User;
 import org.folio.uk.domain.model.ExpirationTimeUnit;
 import org.folio.uk.exception.UnprocessableEntityException;
-import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.keycloak.PasswordResetTokenService;
 import org.folio.uk.integration.login.LoginService;
 import org.folio.uk.integration.login.model.PasswordResetAction;
@@ -56,7 +54,6 @@ public class PasswordResetService {
   private static final int MAXIMUM_EXPIRATION_TIME_IN_WEEKS = 4;
   private static final long MAXIMUM_EXPIRATION_TIME = TimeUnit.DAYS.toMillis(7) * MAXIMUM_EXPIRATION_TIME_IN_WEEKS;
 
-  private final ConfigurationService configurationService;
   private final NotificationService notificationService;
   private final PasswordResetTokenService resetTokenService;
   private final LoginService actionService;
@@ -123,18 +120,11 @@ public class PasswordResetService {
     var settingValues = settingsService.getSettings(settings.stream().map(PasswordResetSetting::getKey).toList());
 
     var configMap = new HashMap<String, String>();
-    var missingCodes = new ArrayList<String>();
     for (var setting : settings) {
       var value = settingValues.get(setting.getKey());
       if (StringUtils.isNotBlank(value)) {
         configMap.put(setting.getLegacyCode(), value);
-      } else {
-        missingCodes.add(setting.getLegacyCode());
       }
-    }
-    if (!missingCodes.isEmpty()) {
-      var legacy = configurationService.getAllModuleConfigs(MODULE_NAME);
-      missingCodes.stream().filter(legacy::containsKey).forEach(code -> configMap.put(code, legacy.get(code)));
     }
     validateRequiredConfigs(configMap);
     return configMap;

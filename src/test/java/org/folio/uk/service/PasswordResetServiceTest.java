@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
@@ -16,7 +15,6 @@ import java.util.UUID;
 import org.folio.spring.FolioExecutionContext;
 import org.folio.test.types.UnitTest;
 import org.folio.uk.domain.dto.User;
-import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.keycloak.PasswordResetTokenService;
 import org.folio.uk.integration.keycloak.model.TokenResponse;
 import org.folio.uk.integration.login.LoginService;
@@ -50,7 +48,6 @@ class PasswordResetServiceTest {
   private static final String DEFAULT_FORGOT_PASSWORD_LINK = "http://localhost:3000/forgot-password";
 
   @InjectMocks private PasswordResetService service;
-  @Mock private ConfigurationService configurationService;
   @Mock private NotificationService notificationService;
   @Mock private PasswordResetTokenService resetTokenService;
   @Mock private LoginService loginService;
@@ -160,7 +157,7 @@ class PasswordResetServiceTest {
   }
 
   @Test
-  void sendPasswordRestLink_positive_allSettingsPresentSkipsConfiguration() {
+  void sendPasswordRestLink_positive_allSettingsPresent() {
     mockPasswordExists(true);
     when(settingsService.getSettings(anyCollection())).thenReturn(Map.of(
       "resetPasswordHost", "http://h", "resetPasswordPath", "/rp", "forgotPasswordPath", "/fp",
@@ -172,32 +169,28 @@ class PasswordResetServiceTest {
     assertThat(link).isEqualTo("http://localhost:3000/rp?resetToken=reset-token&tenant=diku");
     verify(notificationService).sendResetLinkNotification(USER, link, RESET_PASSWORD_EVENT, "2", "days",
       "http://h/fp");
-    verifyNoInteractions(configurationService);
   }
 
   @Test
-  void sendPasswordRestLink_positive_missingSettingFallsBackToConfiguration() {
+  void sendPasswordRestLink_positive_missingSettingUsesDefault() {
     mockPasswordExists(true);
     when(settingsService.getSettings(anyCollection())).thenReturn(Map.of("resetPasswordPath", "/rp"));
-    mockForgotPasswordConfigs(Map.of("RESET_PASSWORD_UI_PATH", "/ignored", "FORGOT_PASSWORD_UI_PATH", "/cfg-fp",
-      "RESET_PASSWORD_LINK_EXPIRATION_TIME", "3"));
 
     var link = service.sendPasswordRestLink(USER_ID);
 
     assertThat(link).isEqualTo("http://localhost:3000/rp/reset-token?tenant=diku");
-    verify(notificationService).sendResetLinkNotification(USER, link, RESET_PASSWORD_EVENT, "3", "hours",
-      "http://localhost:3000/cfg-fp");
+    verify(notificationService).sendResetLinkNotification(USER, link, RESET_PASSWORD_EVENT, "24", "hours",
+      DEFAULT_FORGOT_PASSWORD_LINK);
   }
 
   @Test
-  void sendPasswordRestLink_positive_blankSettingFallsBackToConfiguration() {
+  void sendPasswordRestLink_positive_blankSettingUsesDefault() {
     mockPasswordExists(true);
     when(settingsService.getSettings(anyCollection())).thenReturn(Map.of("resetPasswordPath", "  "));
-    mockForgotPasswordConfigs(Map.of("RESET_PASSWORD_UI_PATH", "/cfg-rp"));
 
     var link = service.sendPasswordRestLink(USER_ID);
 
-    assertThat(link).isEqualTo("http://localhost:3000/cfg-rp/reset-token?tenant=diku");
+    assertThat(link).isEqualTo(GENERATED_LINK);
   }
 
   private void mockPasswordExists(Boolean passwordExists) {
@@ -207,7 +200,11 @@ class PasswordResetServiceTest {
   }
 
   private void mockForgotPasswordConfigs(Map<String, String> configs) {
-    when(configurationService.getAllModuleConfigs(anyString())).thenReturn(configs);
+    var settings = new java.util.HashMap<String, String>();
+    PasswordResetSetting.all().stream()
+      .filter(setting -> configs.containsKey(setting.getLegacyCode()))
+      .forEach(setting -> settings.put(setting.getKey(), configs.get(setting.getLegacyCode())));
+    when(settingsService.getSettings(anyCollection())).thenReturn(settings);
   }
 
   private String captureForgotPasswordLink(String expectedEvent) {

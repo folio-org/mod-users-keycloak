@@ -1,0 +1,29 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/settings/entries",
+    "queryParameters": {
+      "query": {
+        "contains": "resetPasswordHost"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "items": [
+        {
+          "key": "putResetTokenInQueryParams",
+          "value": "true"
+        }
+      ],
+      "resultInfo": {
+        "totalRecords": 1
+      }
+    }
+  }
+}
