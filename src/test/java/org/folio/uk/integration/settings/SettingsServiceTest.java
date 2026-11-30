@@ -1,0 +1,42 @@
+package org.folio.uk.integration.settings;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+import org.folio.test.types.UnitTest;
+import org.folio.uk.integration.settings.model.SettingsEntries;
+import org.folio.uk.integration.settings.model.SettingsEntry;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@UnitTest
+@ExtendWith(MockitoExtension.class)
+class SettingsServiceTest {
+
+  private static final String QUERY = "scope==mod-users-bl and (key==a or key==b)";
+
+  @InjectMocks private SettingsService settingsService;
+  @Mock private SettingsClient settingsClient;
+
+  @Test
+  void getSettings_positive_returnsValuesSkippingNulls() {
+    var entries = new SettingsEntries(List.of(new SettingsEntry("a", "1"), new SettingsEntry("b", null)));
+    when(settingsClient.getEntries(QUERY, 2)).thenReturn(entries);
+
+    var result = settingsService.getSettings(List.of("a", "b"));
+
+    assertThat(result).isEqualTo(Map.of("a", "1"));
+  }
+
+  @Test
+  void getSettings_positive_noItems() {
+    when(settingsClient.getEntries(QUERY, 2)).thenReturn(new SettingsEntries(List.of()));
+
+    assertThat(settingsService.getSettings(List.of("a", "b"))).isEmpty();
+  }
+}
