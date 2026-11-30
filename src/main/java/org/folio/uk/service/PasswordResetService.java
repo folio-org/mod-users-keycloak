@@ -8,7 +8,9 @@ import static org.folio.uk.domain.dto.ErrorCode.USER_NOT_FOUND;
 import static org.folio.uk.utils.DateConversionUtils.convertDateToMillisecondsOrElseThrow;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -69,8 +71,7 @@ public class PasswordResetService {
   private String forgotPasswordUiPathDefault;
 
   public String sendPasswordRestLink(UUID userId) {
-    var configMap =
-      configurationService.getAllModuleConfigsValidated(MODULE_NAME, GENERATE_LINK_REQUIRED_CONFIGURATION);
+    var configMap = getPasswordResetConfigs();
     var user = lookupAndValidateUser(userId);
 
     ExpirationTimeRecord etr = getExpirationTime(configMap);
@@ -114,6 +115,27 @@ public class PasswordResetService {
         var message = String.format("User with id = %s in not found", action.getUserId());
         return new UnprocessableEntityException(message, LINK_INVALID);
       });
+  }
+
+  private Map<String, String> getPasswordResetConfigs() {
+    var settings = PasswordResetSetting.all();
+    var settingValues = settingsService.getSettings(settings.stream().map(PasswordResetSetting::getKey).toList());
+
+    var configMap = new HashMap<String, String>();
+    var missingCodes = new ArrayList<String>();
+    for (var setting : settings) {
+      var value = settingValues.get(setting.getKey());
+      if (value != null) {
+        configMap.put(setting.getLegacyCode(), value);
+      } else {
+        missingCodes.add(setting.getLegacyCode());
+      }
+    }
+    if (!missingCodes.isEmpty()) {
+      var legacy = configurationService.getAllModuleConfigsValidated(MODULE_NAME, GENERATE_LINK_REQUIRED_CONFIGURATION);
+      missingCodes.stream().filter(legacy::containsKey).forEach(code -> configMap.put(code, legacy.get(code)));
+    }
+    return configMap;
   }
 
   private String getGeneratedLink(Map<String, String> configMap, String token) {

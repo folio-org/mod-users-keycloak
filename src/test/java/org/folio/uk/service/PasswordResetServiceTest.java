@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
@@ -156,6 +157,36 @@ class PasswordResetServiceTest {
 
     verify(notificationService).sendResetLinkNotification(USER, GENERATED_LINK, RESET_PASSWORD_EVENT, "24", "hours",
       "http://localhost:3000/property/forgot");
+  }
+
+  @Test
+  void sendPasswordRestLink_positive_allSettingsPresentSkipsConfiguration() {
+    mockPasswordExists(true);
+    when(settingsService.getSettings(anyCollection())).thenReturn(Map.of(
+      "resetPasswordHost", "http://h", "resetPasswordPath", "/rp", "forgotPasswordPath", "/fp",
+      "resetPasswordLinkExpirationTime", "2", "resetPasswordLinkExpirationUnitOfTime", "days",
+      "putResetTokenInQueryParams", "true"));
+
+    var link = service.sendPasswordRestLink(USER_ID);
+
+    assertThat(link).isEqualTo("http://localhost:3000/rp?resetToken=reset-token&tenant=diku");
+    verify(notificationService).sendResetLinkNotification(USER, link, RESET_PASSWORD_EVENT, "2", "days",
+      "http://h/fp");
+    verifyNoInteractions(configurationService);
+  }
+
+  @Test
+  void sendPasswordRestLink_positive_missingSettingFallsBackToConfiguration() {
+    mockPasswordExists(true);
+    when(settingsService.getSettings(anyCollection())).thenReturn(Map.of("resetPasswordPath", "/rp"));
+    mockForgotPasswordConfigs(Map.of("RESET_PASSWORD_UI_PATH", "/ignored", "FORGOT_PASSWORD_UI_PATH", "/cfg-fp",
+      "RESET_PASSWORD_LINK_EXPIRATION_TIME", "3"));
+
+    var link = service.sendPasswordRestLink(USER_ID);
+
+    assertThat(link).isEqualTo("http://localhost:3000/rp/reset-token?tenant=diku");
+    verify(notificationService).sendResetLinkNotification(USER, link, RESET_PASSWORD_EVENT, "3", "hours",
+      "http://localhost:3000/cfg-fp");
   }
 
   private void mockPasswordExists(Boolean passwordExists) {
