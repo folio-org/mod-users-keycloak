@@ -256,13 +256,13 @@
     {
       "id": "base-url",
       "version": "1.0"
-    }
-  ],
-  "optional" : [
+    },
     {
       "id": "configuration",
       "version": "2.0"
-    },
+    }
+  ],
+  "optional" : [
     {
       "id": "notify",
       "version": "2.0"

@@ -212,8 +212,8 @@ On every tenant enable/upgrade (`POST /_/tenant`) the module copies eligible `mo
   and never fails the tenant call.
 
 The `_tenant` handler needs `configuration.entries.collection.get`, `mod-settings.entries.item.post`,
-`mod-settings.entries.collection.get` and `mod-settings.global.write.mod-users-keycloak.config.manage`; `configuration` is an
-optional interface.
+`mod-settings.entries.collection.get` and `mod-settings.global.write.mod-users-keycloak.config.manage`; `configuration` stays in
+`requires` so that mod-configuration is entitled before this module and its data can be migrated during tenant init.
 
 #### mod-settings
 
