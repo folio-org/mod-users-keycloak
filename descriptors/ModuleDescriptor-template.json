@@ -98,7 +98,7 @@
             "users.item.put",
             "perms.users.item.put",
             "mod-settings.entries.collection.get",
-            "mod-settings.global.read.mod-users-bl.config.manage",
+            "mod-settings.global.read.mod-users-keycloak.config.manage",
             "users.collection.get",
             "users.item.get",
             "login.password-reset-action.post",
@@ -116,7 +116,7 @@
             "users.item.put",
             "perms.users.item.put",
             "mod-settings.entries.collection.get",
-            "mod-settings.global.read.mod-users-bl.config.manage",
+            "mod-settings.global.read.mod-users-keycloak.config.manage",
             "users.collection.get",
             "notify.users.item.post",
             "notify.item.post"
@@ -130,7 +130,7 @@
           "modulePermissions": [
             "users.item.get",
             "mod-settings.entries.collection.get",
-            "mod-settings.global.read.mod-users-bl.config.manage",
+            "mod-settings.global.read.mod-users-keycloak.config.manage",
             "login.password-reset-action.post",
             "notify.users.item.post",
             "notify.item.post",
@@ -195,8 +195,8 @@
           "configuration.entries.collection.get",
           "mod-settings.entries.item.post",
           "mod-settings.entries.collection.get",
-          "mod-settings.global.read.mod-users-bl.config.manage",
-          "mod-settings.global.write.mod-users-bl.config.manage"
+          "mod-settings.global.read.mod-users-keycloak.config.manage",
+          "mod-settings.global.write.mod-users-keycloak.config.manage"
         ]
       }, {
         "methods" : [ "GET", "DELETE" ],
@@ -282,14 +282,14 @@
   ],
   "permissionSets": [
     {
-      "description": "Read mod-users-bl scoped settings used by password reset and forgotten username/password",
-      "displayName": "mod-settings - read mod-users-bl config",
-      "permissionName": "mod-settings.global.read.mod-users-bl.config.manage"
+      "description": "Read mod-users-keycloak scoped settings used by password reset and forgotten username/password",
+      "displayName": "mod-settings - read mod-users-keycloak config",
+      "permissionName": "mod-settings.global.read.mod-users-keycloak.config.manage"
     },
     {
-      "description": "Write mod-users-bl scoped settings used by password reset and forgotten username/password",
-      "displayName": "mod-settings - write mod-users-bl config",
-      "permissionName": "mod-settings.global.write.mod-users-bl.config.manage"
+      "description": "Write mod-users-keycloak scoped settings used by password reset and forgotten username/password",
+      "displayName": "mod-settings - write mod-users-keycloak config",
+      "permissionName": "mod-settings.global.write.mod-users-keycloak.config.manage"
     },
     {
       "description": "Create a new Users Migration",

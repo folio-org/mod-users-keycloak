@@ -23,8 +23,8 @@ class TenantInitMigrationIT extends BaseIntegrationTest {
     "configuration.entries.collection.get",
     "mod-settings.entries.item.post",
     "mod-settings.entries.collection.get",
-    "mod-settings.global.read.mod-users-bl.config.manage",
-    "mod-settings.global.write.mod-users-bl.config.manage");
+    "mod-settings.global.read.mod-users-keycloak.config.manage",
+    "mod-settings.global.write.mod-users-keycloak.config.manage");
 
   @Test
   void tenantEnable_positive_postsOnlyEligibleEntriesWithOkapiHeaders() {

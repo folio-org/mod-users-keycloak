@@ -32,7 +32,7 @@ public class SettingsService {
   }
 
   /**
-   * Reads entries of scope mod-users-bl for the given keys. Entries with null values are skipped.
+   * Reads entries of scope mod-users-keycloak for the given keys. Entries with null values are skipped.
    */
   public Map<String, String> getSettings(Collection<String> keys) {
     var result = new HashMap<String, String>();
@@ -45,14 +45,14 @@ public class SettingsService {
   }
 
   /**
-   * Returns those of the given keys that already have an entry in scope mod-users-bl.
+   * Returns those of the given keys that already have an entry in scope mod-users-keycloak.
    */
   public Set<String> getExistingKeys(Collection<String> keys) {
     return findEntries(keys).stream().map(SettingsEntry::key).collect(Collectors.toSet());
   }
 
   /**
-   * Creates a global entry of scope mod-users-bl.
+   * Creates a global entry of scope mod-users-keycloak.
    */
   public void createEntry(String key, String value) {
     settingsClient.createEntry(new SettingsEntryRequest(UUID.randomUUID(), PasswordResetSetting.SCOPE, key, value));

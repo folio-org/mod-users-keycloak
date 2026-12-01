@@ -16,7 +16,7 @@ public enum PasswordResetSetting {
     "resetPasswordLinkExpirationUnitOfTime"),
   PUT_RESET_TOKEN_IN_QUERY_PARAMS("PUT_RESET_TOKEN_IN_QUERY_PARAMS", "putResetTokenInQueryParams");
 
-  public static final String SCOPE = "mod-users-bl";
+  public static final String SCOPE = "mod-users-keycloak";
   public static final String FORGOTTEN_USERNAME_FIELDS_KEY = "forgottenUsernameFields";
   public static final String FORGOTTEN_PASSWORD_FIELDS_KEY = "forgottenPasswordFields";
 

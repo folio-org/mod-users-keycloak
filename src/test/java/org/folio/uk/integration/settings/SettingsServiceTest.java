@@ -22,7 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class SettingsServiceTest {
 
-  private static final String QUERY = "scope==mod-users-bl and (key==a or key==b)";
+  private static final String QUERY = "scope==mod-users-keycloak and (key==a or key==b)";
 
   @InjectMocks private SettingsService settingsService;
   @Mock private SettingsClient settingsClient;
@@ -68,7 +68,7 @@ class SettingsServiceTest {
     var captor = ArgumentCaptor.forClass(SettingsEntryRequest.class);
     verify(settingsClient).createEntry(captor.capture());
     var request = captor.getValue();
-    assertThat(request.scope()).isEqualTo("mod-users-bl");
+    assertThat(request.scope()).isEqualTo("mod-users-keycloak");
     assertThat(request.key()).isEqualTo("resetPasswordPath");
     assertThat(request.value()).isEqualTo("/rp");
     assertThat(request.id()).isNotNull();

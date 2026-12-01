@@ -13,7 +13,7 @@
     },
     "bodyPatterns": [
       {
-        "matchesJsonPath": "$[?(@.scope == 'mod-users-bl' && @.key == 'resetPasswordPath' && @.value == '/migrated-reset' && @.id =~ /.+/)]"
+        "matchesJsonPath": "$[?(@.scope == 'mod-users-keycloak' && @.key == 'resetPasswordPath' && @.value == '/migrated-reset' && @.id =~ /.+/)]"
       }
     ]
   },

@@ -194,7 +194,7 @@ Keycloak all configuration properties: https://www.keycloak.org/server/all-confi
 
 ### mod-settings properties
 
-Password reset and forgotten username/password properties are read from `mod-settings` (scope `mod-users-bl`). When a
+Password reset and forgotten username/password properties are read from `mod-settings` (scope `mod-users-keycloak`). When a
 key has no entry, the default value is used. The module no longer reads `mod-configuration` at runtime.
 
 #### Tenant-init migration from mod-configuration
@@ -212,7 +212,7 @@ On every tenant enable/upgrade (`POST /_/tenant`) the module copies eligible `mo
   and never fails the tenant call.
 
 The `_tenant` handler needs `configuration.entries.collection.get`, `mod-settings.entries.item.post`,
-`mod-settings.entries.collection.get` and `mod-settings.global.write.mod-users-bl.config.manage`; `configuration` is an
+`mod-settings.entries.collection.get` and `mod-settings.global.write.mod-users-keycloak.config.manage`; `configuration` is an
 optional interface.
 
 #### mod-settings
@@ -226,7 +226,7 @@ x-okapi-tenant: <tenant_name>
 x-okapi-token: <auth-token>
 
 {
-  "scope": "mod-users-bl",
+  "scope": "mod-users-keycloak",
   "key": "resetPasswordLinkExpirationTime",
   "value": "24"
 }
@@ -244,8 +244,8 @@ x-okapi-token: <auth-token>
 
 The host of the reset and forgot-password links comes from mod-settings `GET /base-url` (MODUSERSKC-140), not from an entry in this table.
 
-Required permissions: `mod-settings.global.read.mod-users-bl.config.manage` to read and
-`mod-settings.global.write.mod-users-bl.config.manage` to write entries.
+Required permissions: `mod-settings.global.read.mod-users-keycloak.config.manage` to read and
+`mod-settings.global.write.mod-users-keycloak.config.manage` to write entries.
 
 #### Default values
 
