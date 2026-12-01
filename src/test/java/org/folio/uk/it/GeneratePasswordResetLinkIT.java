@@ -48,7 +48,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   private static final String MOCK_FOLIO_UI_HOST = "http://localhost:3000";
   private static final String DEFAULT_UI_URL = "/reset-password";
   private static final String DEFAULT_FORGOT_PASSWORD_LINK = MOCK_FOLIO_UI_HOST + "/forgot-password";
-  private static final String CONFIGURED_FORGOT_PASSWORD_LINK = "https://diku.folio.example.org/custom/forgot-password";
+  private static final String CONFIGURED_FORGOT_PASSWORD_LINK = "http://localhost:3000/custom/forgot-password";
   private static final String CREATE_PASSWORD_EVENT = "CREATE_PASSWORD_EVENT";
   private static final String CLIENT_ID = "password-reset-client";
   private static final String RESET_PASSWORD_TOKEN = "ZHVtbXlKd3Q=.eyJzdWIiOiJyZXNldC1wYXNzd29yZC1jbGllbnQiLCJwYXN"

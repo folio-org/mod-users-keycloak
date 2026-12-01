@@ -45,7 +45,7 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
   private static final String RESET_PASSWORD_TOKEN = "ZHVtbXlKd3Q=.eyJzdWIiOiJyZXNldC1wYXNzd29yZC1jbGllbnQiLCJwYXN"
     + "zd29yZFJlc2V0QWN0aW9uSWQiOiI1YWMzYjgyZC1hN2Q0LTQzYTAtODI4NS0xMDRlODRlMDEyNzQifQ==.c2ln";
   private static final String DEFAULT_FORGOT_PASSWORD_LINK = "http://localhost:3000/forgot-password";
-  private static final String CONFIGURED_FORGOT_PASSWORD_LINK = "https://diku.folio.example.org/custom/forgot-password";
+  private static final String CONFIGURED_FORGOT_PASSWORD_LINK = "http://localhost:3000/custom/forgot-password";
   private static final String RESET_PASSWORD_EVENT = "RESET_PASSWORD_EVENT";
   private static final String CREATE_PASSWORD_EVENT = "CREATE_PASSWORD_EVENT";
   private static final KeycloakRealmConfiguration CLIENT_CONFIG =
@@ -129,7 +129,7 @@ class ForgottenPasswordEmailLinkIT extends BaseIntegrationTest {
     callResetForgottenPassword("diku_admin").andExpect(status().isNoContent());
 
     var notification = captureSentNotification();
-    assertValidForgotPasswordLink(notification, "http://settings-host/settings/forgot");
+    assertValidForgotPasswordLink(notification, "http://localhost:3000/settings/forgot");
   }
 
   private Notification captureSentNotification() {

@@ -43,7 +43,6 @@ class PasswordResetServiceTest {
   private static final String GENERATED_LINK = "http://localhost:3000/reset-password/reset-token?tenant=diku";
   private static final String CREATE_PASSWORD_EVENT = "CREATE_PASSWORD_EVENT";
   private static final String RESET_PASSWORD_EVENT = "RESET_PASSWORD_EVENT";
-  private static final String FOLIO_HOST = "FOLIO_HOST";
   private static final String FORGOT_PASSWORD_UI_PATH = "FORGOT_PASSWORD_UI_PATH";
   private static final String DEFAULT_FORGOT_PASSWORD_LINK = "http://localhost:3000/forgot-password";
 
@@ -111,13 +110,15 @@ class PasswordResetServiceTest {
   }
 
   @Test
-  void sendPasswordRestLink_positive_defaultPathUsedWhenOnlyHostConfigured() {
+  void sendPasswordRestLink_positive_defaultPathUsedWithBaseUrlHost() {
     mockPasswordExists(true);
-    mockForgotPasswordConfigs(Map.of(FOLIO_HOST, "https://diku.example.org"));
+    when(settingsService.getBaseUrl()).thenReturn(Optional.of("https://diku.example.org"));
+    mockForgotPasswordConfigs(Map.of());
 
     service.sendPasswordRestLink(USER_ID);
 
-    verify(notificationService).sendResetLinkNotification(USER, GENERATED_LINK, RESET_PASSWORD_EVENT, "24", "hours",
+    verify(notificationService).sendResetLinkNotification(USER,
+      "https://diku.example.org/reset-password/reset-token?tenant=diku", RESET_PASSWORD_EVENT, "24", "hours",
       "https://diku.example.org/forgot-password");
   }
 
@@ -133,14 +134,15 @@ class PasswordResetServiceTest {
   }
 
   @Test
-  void sendPasswordRestLink_positive_configuredHostAndPathUsed() {
+  void sendPasswordRestLink_positive_baseUrlHostAndConfiguredPathUsed() {
     mockPasswordExists(true);
-    mockForgotPasswordConfigs(
-      Map.of(FOLIO_HOST, "https://diku.example.org", FORGOT_PASSWORD_UI_PATH, "/custom/forgot"));
+    when(settingsService.getBaseUrl()).thenReturn(Optional.of("https://diku.example.org"));
+    mockForgotPasswordConfigs(Map.of(FORGOT_PASSWORD_UI_PATH, "/custom/forgot"));
 
     service.sendPasswordRestLink(USER_ID);
 
-    verify(notificationService).sendResetLinkNotification(USER, GENERATED_LINK, RESET_PASSWORD_EVENT, "24", "hours",
+    verify(notificationService).sendResetLinkNotification(USER,
+      "https://diku.example.org/reset-password/reset-token?tenant=diku", RESET_PASSWORD_EVENT, "24", "hours",
       "https://diku.example.org/custom/forgot");
   }
 
@@ -160,7 +162,7 @@ class PasswordResetServiceTest {
   void sendPasswordRestLink_positive_allSettingsPresent() {
     mockPasswordExists(true);
     when(settingsService.getSettings(anyCollection())).thenReturn(Map.of(
-      "resetPasswordHost", "http://h", "resetPasswordPath", "/rp", "forgotPasswordPath", "/fp",
+      "resetPasswordPath", "/rp", "forgotPasswordPath", "/fp",
       "resetPasswordLinkExpirationTime", "2", "resetPasswordLinkExpirationUnitOfTime", "days",
       "putResetTokenInQueryParams", "true"));
 
@@ -168,7 +170,7 @@ class PasswordResetServiceTest {
 
     assertThat(link).isEqualTo("http://localhost:3000/rp?resetToken=reset-token&tenant=diku");
     verify(notificationService).sendResetLinkNotification(USER, link, RESET_PASSWORD_EVENT, "2", "days",
-      "http://h/fp");
+      "http://localhost:3000/fp");
   }
 
   @Test

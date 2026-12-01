@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum PasswordResetSetting {
 
-  FOLIO_HOST("FOLIO_HOST", "resetPasswordHost"),
   RESET_PASSWORD_UI_PATH("RESET_PASSWORD_UI_PATH", "resetPasswordPath"),
   FORGOT_PASSWORD_UI_PATH("FORGOT_PASSWORD_UI_PATH", "forgotPasswordPath"),
   RESET_PASSWORD_LINK_EXPIRATION_TIME("RESET_PASSWORD_LINK_EXPIRATION_TIME", "resetPasswordLinkExpirationTime"),

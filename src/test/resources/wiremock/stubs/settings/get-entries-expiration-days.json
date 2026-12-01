@@ -5,7 +5,7 @@
     "urlPath": "/settings/entries",
     "queryParameters": {
       "query": {
-        "contains": "resetPasswordHost"
+        "contains": "resetPasswordPath"
       }
     }
   },

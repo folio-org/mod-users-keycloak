@@ -3,13 +3,13 @@
   "request": {
     "method": "GET",
     "urlPath": "/settings/entries",
-    "queryParameters": { "query": { "contains": "resetPasswordHost" } }
+    "queryParameters": { "query": { "contains": "resetPasswordPath" } }
   },
   "response": {
     "status": 200,
     "headers": {
       "Content-Type": "application/json"
     },
-    "jsonBody": { "items": [ { "key": "forgotPasswordPath", "value": "/settings/forgot" }, { "key": "resetPasswordHost", "value": "http://settings-host" } ], "resultInfo": { "totalRecords": 2 } }
+    "jsonBody": { "items": [ { "key": "forgotPasswordPath", "value": "/settings/forgot" } ], "resultInfo": { "totalRecords": 1 } }
   }
 }

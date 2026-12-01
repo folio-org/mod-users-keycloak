@@ -234,7 +234,6 @@ x-okapi-token: <auth-token>
 
 | Key                                   | Legacy mod-configuration code               | Description                                                                                                                                                                       |
 |:--------------------------------------|:--------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| resetPasswordHost                     | FOLIO_HOST                                  | Host used in the forgot-password link                                                                                                                                             |
 | resetPasswordPath                     | RESET_PASSWORD_UI_PATH                      | Reset password UI path                                                                                                                                                            |
 | forgotPasswordPath                    | FORGOT_PASSWORD_UI_PATH                     | Forgot password UI path                                                                                                                                                           |
 | resetPasswordLinkExpirationTime       | RESET_PASSWORD_LINK_EXPIRATION_TIME         | Reset link expiration duration                                                                                                                                                    |
@@ -242,6 +241,8 @@ x-okapi-token: <auth-token>
 | putResetTokenInQueryParams            | PUT_RESET_TOKEN_IN_QUERY_PARAMS             | `true` to pass the token as a query parameter                                                                                                                                     |
 | forgottenUsernameFields               | userName/phoneNumber/email aliases          | User field paths used to locate a user for forgotten username, separated by any non `[\w.]` characters, e.g. `personal.email,personal.phone`. Replaces the whole alias list.     |
 | forgottenPasswordFields               | userName/phoneNumber/email aliases          | Same as above, for forgotten password, e.g. `personal.email,personal.phone,username`                                                                                              |
+
+The host of the reset and forgot-password links comes from mod-settings `GET /base-url` (MODUSERSKC-140), not from an entry in this table.
 
 Required permissions: `mod-settings.global.read.mod-users-bl.config.manage` to read and
 `mod-settings.global.write.mod-users-bl.config.manage` to write entries.

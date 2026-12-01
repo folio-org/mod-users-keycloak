@@ -43,7 +43,7 @@ class ConfigurationToSettingsMigrationServiceTest {
     service.migrate();
 
     verify(settingsService).createEntry("resetPasswordPath", "/rp");
-    verify(settingsService).createEntry("resetPasswordHost", "http://h");
+    verifyNoMoreInteractions(settingsService);
   }
 
   @Test
@@ -76,7 +76,7 @@ class ConfigurationToSettingsMigrationServiceTest {
   void migrate_skipsDisabledNullBlankAndUnknownCodes() {
     when(configurationService.getEntries(MODULE)).thenReturn(List.of(
       config("RESET_PASSWORD_UI_PATH", "/rp", false), config("FORGOT_PASSWORD_UI_PATH", null, true),
-      config("FOLIO_HOST", "   ", true), config("UNKNOWN_CODE", "x", true),
+      config("FOLIO_HOST", "http://h", true), config("UNKNOWN_CODE", "x", true),
       config("PUT_RESET_TOKEN_IN_QUERY_PARAMS", "true", null)));
 
     service.migrate();
@@ -87,14 +87,13 @@ class ConfigurationToSettingsMigrationServiceTest {
   @Test
   void migrate_skipsKeysAlreadyInSettings() {
     when(configurationService.getEntries(MODULE)).thenReturn(List.of(
-      config("RESET_PASSWORD_UI_PATH", "/rp", true), config("FOLIO_HOST", "http://h", true),
+      config("RESET_PASSWORD_UI_PATH", "/rp", true),
       config("email", "personal.email", true)));
     when(settingsService.getExistingKeys(anyCollection()))
       .thenReturn(Set.of("resetPasswordPath", "forgottenUsernameFields"));
 
     service.migrate();
 
-    verify(settingsService).createEntry("resetPasswordHost", "http://h");
     verify(settingsService).createEntry("forgottenPasswordFields", "personal.email");
     verify(settingsService, never()).createEntry("resetPasswordPath", "/rp");
     verify(settingsService, never()).createEntry("forgottenUsernameFields", "personal.email");
@@ -134,10 +133,10 @@ class ConfigurationToSettingsMigrationServiceTest {
   @Test
   void migrate_settingsPostForbidden_logsAndDoesNotThrow() {
     when(configurationService.getEntries(MODULE)).thenReturn(List.of(
-      config("RESET_PASSWORD_UI_PATH", "/rp", true), config("FOLIO_HOST", "http://h", true)));
+      config("RESET_PASSWORD_UI_PATH", "/rp", true), config("email", "personal.email", true)));
     when(settingsService.getExistingKeys(anyCollection())).thenReturn(Set.of());
     doThrow(new HttpClientErrorException(HttpStatus.FORBIDDEN)).when(settingsService)
-      .createEntry("resetPasswordHost", "http://h");
+      .createEntry("forgottenUsernameFields", "personal.email");
     when(folioExecutionContext.getTenantId()).thenReturn("diku");
 
     service.migrate();
