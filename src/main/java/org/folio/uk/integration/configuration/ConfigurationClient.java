@@ -6,31 +6,10 @@ import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
 /**
- * Client for mod-configuration module.
+ * Client for mod-configuration module. Used only to read legacy entries during tenant initialization.
  */
 @HttpExchange(url = "configurations")
 public interface ConfigurationClient {
-
-  /**
-   * Searches for configuration by module name.
-   *
-   * @param moduleName module name
-   * @return map containing found configuration
-   */
-  default Configurations lookupConfigByModuleName(String moduleName) {
-    return queryEntries("module==" + moduleName, null);
-  }
-
-  /**
-   * Searches for configuration by module name and query.
-   *
-   * @param moduleName module name
-   * @param query      configuration query
-   * @return map containing found configuration
-   */
-  default Configurations lookupConfigByModuleNameAndQuery(String moduleName, String query, int limit) {
-    return queryEntries("module==" + moduleName + " AND " + query, limit);
-  }
 
   @GetExchange("entries")
   Configurations queryEntries(@RequestParam("query") String query,
