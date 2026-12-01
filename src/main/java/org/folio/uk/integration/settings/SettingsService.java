@@ -3,7 +3,6 @@ package org.folio.uk.integration.settings;
 import static java.util.Optional.ofNullable;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,16 +31,20 @@ public class SettingsService {
   }
 
   /**
-   * Reads entries of scope mod-users-keycloak for the given keys. Entries with null values are skipped.
+   * Reads mod-settings entries of scope mod-users-keycloak and returns them as a map of setting key to setting value.
+   *
+   * <p>The map key is the mod-settings entry and the map value is the entry, always a plain string.
+   *
+   * <pre>
+   * resetPasswordPath -> "/reset-password"
+   * "resetPasswordLinkExpirationTime" -> "24"
+   * </pre>
    */
   public Map<String, String> getSettings(Collection<String> keys) {
-    var result = new HashMap<String, String>();
-    for (SettingsEntry item : findEntries(keys)) {
-      if (item.value() != null) {
-        result.put(item.key(), item.value());
-      }
-    }
-    return result;
+    return findEntries(keys)
+      .stream()
+      .filter(entry -> entry.value() != null)
+      .collect(Collectors.toMap(SettingsEntry::key, SettingsEntry::value, (first, second) -> second));
   }
 
   /**
@@ -68,6 +71,9 @@ public class SettingsService {
     if (response == null || response.items() == null) {
       return List.of();
     }
-    return response.items().stream().filter(item -> item != null && item.key() != null).toList();
+    return response.items()
+      .stream()
+      .filter(item -> item != null && item.key() != null)
+      .toList();
   }
 }
