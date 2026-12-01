@@ -48,7 +48,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   private static final String MOCK_FOLIO_UI_HOST = "http://localhost:3000";
   private static final String DEFAULT_UI_URL = "/reset-password";
   private static final String DEFAULT_FORGOT_PASSWORD_LINK = MOCK_FOLIO_UI_HOST + "/forgot-password";
-  private static final String CONFIGURED_FORGOT_PASSWORD_LINK = "https://diku.folio.example.org/custom/forgot-password";
+  private static final String CONFIGURED_FORGOT_PASSWORD_LINK = "http://localhost:3000/custom/forgot-password";
   private static final String CREATE_PASSWORD_EVENT = "CREATE_PASSWORD_EVENT";
   private static final String CLIENT_ID = "password-reset-client";
   private static final String RESET_PASSWORD_TOKEN = "ZHVtbXlKd3Q=.eyJzdWIiOiJyZXNldC1wYXNzd29yZC1jbGllbnQiLCJwYXN"
@@ -83,7 +83,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -112,7 +112,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-non-existing-password.json")
@@ -128,7 +128,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-without-reset-extended.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-token-in-query.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -146,7 +147,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-reset-configs-expiration-minutes.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-expiration-minutes.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -157,7 +159,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-reset-configs-expiration-days.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-expiration-days.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -167,7 +170,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-reset-configs-expiration-weeks.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-expiration-weeks.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -178,7 +182,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-reset-configs-expiration-weeks-exceeded-max.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-expiration-weeks-exceeded-max.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -189,7 +194,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-invalid-exp.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-invalid-exp.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -198,7 +204,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-invalid-time-unit.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-invalid-time-unit.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -207,7 +214,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-non-existing-password-is-empty.json")
@@ -223,7 +230,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-non-existing-password.json")
@@ -237,7 +244,7 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-configs-empty-response.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
@@ -251,7 +258,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-forgot-password-configs-custom.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-forgot-password-custom.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-non-existing-password.json")
@@ -265,7 +273,8 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
   }
 
   @Test
-  @WireMockStub(scripts = "/wiremock/stubs/config/get-forgot-password-configs-custom.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-forgot-password-custom.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
   @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")

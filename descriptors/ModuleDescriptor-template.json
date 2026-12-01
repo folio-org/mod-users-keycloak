@@ -97,7 +97,8 @@
             "users.edit",
             "users.item.put",
             "perms.users.item.put",
-            "configuration.entries.collection.get",
+            "mod-settings.entries.collection.get",
+            "mod-settings.global.read.mod-users-keycloak.config.manage",
             "users.collection.get",
             "users.item.get",
             "login.password-reset-action.post",
@@ -114,7 +115,8 @@
             "users.edit",
             "users.item.put",
             "perms.users.item.put",
-            "configuration.entries.collection.get",
+            "mod-settings.entries.collection.get",
+            "mod-settings.global.read.mod-users-keycloak.config.manage",
             "users.collection.get",
             "notify.users.item.post",
             "notify.item.post"
@@ -127,7 +129,8 @@
           "permissionsDesired": [],
           "modulePermissions": [
             "users.item.get",
-            "configuration.entries.collection.get",
+            "mod-settings.entries.collection.get",
+            "mod-settings.global.read.mod-users-keycloak.config.manage",
             "login.password-reset-action.post",
             "notify.users.item.post",
             "notify.item.post",
@@ -187,7 +190,14 @@
       "interfaceType" : "system",
       "handlers" : [ {
         "methods" : [ "POST" ],
-        "pathPattern" : "/_/tenant"
+        "pathPattern" : "/_/tenant",
+        "modulePermissions" : [
+          "configuration.entries.collection.get",
+          "mod-settings.entries.item.post",
+          "mod-settings.entries.collection.get",
+          "mod-settings.global.read.mod-users-keycloak.config.manage",
+          "mod-settings.global.write.mod-users-keycloak.config.manage"
+        ]
       }, {
         "methods" : [ "GET", "DELETE" ],
         "pathPattern" : "/_/tenant/{id}"
@@ -208,8 +218,8 @@
       "version" : "7.3"
     },
     {
-      "id": "configuration",
-      "version": "2.0"
+      "id": "settings",
+      "version": "1.1"
     },
     {
       "id": "password-validator",
@@ -246,6 +256,10 @@
     {
       "id": "base-url",
       "version": "1.0"
+    },
+    {
+      "id": "configuration",
+      "version": "2.0"
     }
   ],
   "optional" : [
@@ -267,6 +281,16 @@
     }
   ],
   "permissionSets": [
+    {
+      "description": "Read mod-users-keycloak scoped settings used by password reset and forgotten username/password",
+      "displayName": "mod-settings - read mod-users-keycloak config",
+      "permissionName": "mod-settings.global.read.mod-users-keycloak.config.manage"
+    },
+    {
+      "description": "Write mod-users-keycloak scoped settings used by password reset and forgotten username/password",
+      "displayName": "mod-settings - write mod-users-keycloak config",
+      "permissionName": "mod-settings.global.write.mod-users-keycloak.config.manage"
+    },
     {
       "description": "Create a new Users Migration",
       "displayName": "Users (keycloak) - create new migration",

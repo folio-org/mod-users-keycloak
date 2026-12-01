@@ -2,10 +2,19 @@ package org.folio.uk.integration.settings;
 
 import static java.util.Optional.ofNullable;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.folio.uk.integration.settings.model.BaseUrlResponse;
+import org.folio.uk.integration.settings.model.SettingsEntry;
+import org.folio.uk.integration.settings.model.SettingsEntryRequest;
+import org.folio.uk.service.PasswordResetSetting;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,5 +28,52 @@ public class SettingsService {
     return ofNullable(response)
       .map(BaseUrlResponse::baseUrl)
       .filter(StringUtils::isNotBlank);
+  }
+
+  /**
+   * Reads mod-settings entries of scope mod-users-keycloak and returns them as a map of setting key to setting value.
+   *
+   * <p>The map key is the mod-settings entry and the map value is the entry, always a plain string.
+   *
+   * <pre>
+   * resetPasswordPath -> "/reset-password"
+   * "resetPasswordLinkExpirationTime" -> "24"
+   * </pre>
+   */
+  public Map<String, String> getSettings(Collection<String> keys) {
+    return findEntries(keys)
+      .stream()
+      .filter(entry -> entry.value() != null)
+      .collect(Collectors.toMap(SettingsEntry::key, SettingsEntry::value, (first, second) -> second));
+  }
+
+  /**
+   * Returns those of the given keys that already have an entry in scope mod-users-keycloak.
+   */
+  public Set<String> getExistingKeys(Collection<String> keys) {
+    return findEntries(keys).stream().map(SettingsEntry::key).collect(Collectors.toSet());
+  }
+
+  /**
+   * Creates a global entry of scope mod-users-keycloak.
+   */
+  public void createEntry(String key, String value) {
+    settingsClient.createEntry(new SettingsEntryRequest(UUID.randomUUID(), PasswordResetSetting.SCOPE, key, value));
+  }
+
+  private List<SettingsEntry> findEntries(Collection<String> keys) {
+    if (keys.isEmpty()) {
+      return List.of();
+    }
+    var keysQuery = keys.stream().map(key -> "key==" + key).collect(Collectors.joining(" or "));
+    var query = "scope==" + PasswordResetSetting.SCOPE + " and (" + keysQuery + ")";
+    var response = settingsClient.getEntries(query, keys.size());
+    if (response == null || response.items() == null) {
+      return List.of();
+    }
+    return response.items()
+      .stream()
+      .filter(item -> item != null && item.key() != null)
+      .toList();
   }
 }

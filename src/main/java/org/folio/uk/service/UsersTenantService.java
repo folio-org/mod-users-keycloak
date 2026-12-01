@@ -20,6 +20,7 @@ public class UsersTenantService extends TenantService {
   private final KafkaAdminService kafkaAdminService;
   private final KeycloakRealmManagementService realmService;
   private final TenantModuleVersionService tenantModuleVersionService;
+  private final ConfigurationToSettingsMigrationService migrationService;
 
   public UsersTenantService(
     JdbcTemplate jdbcTemplate,
@@ -29,13 +30,15 @@ public class UsersTenantService extends TenantService {
     TokenService tokenService,
     KafkaAdminService kafkaAdmin,
     KeycloakRealmManagementService realmService,
-    TenantModuleVersionService tenantModuleVersionService) {
+    TenantModuleVersionService tenantModuleVersionService,
+    ConfigurationToSettingsMigrationService migrationService) {
     super(jdbcTemplate, context, folioSpringLiquibase);
     this.systemUserService = systemUserService;
     this.tokenService = tokenService;
     this.kafkaAdminService = kafkaAdmin;
     this.realmService = realmService;
     this.tenantModuleVersionService = tenantModuleVersionService;
+    this.migrationService = migrationService;
   }
 
   @Override
@@ -45,6 +48,7 @@ public class UsersTenantService extends TenantService {
     realmService.setupRealm();
     kafkaAdminService.restartEventListeners();
     tenantModuleVersionService.markCurrentVersion();
+    migrationService.migrate();
   }
 
   @Override
