@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.folio.spring.FolioExecutionContext;
 import org.folio.spring.FolioModuleMetadata;
 import org.folio.spring.exception.NotFoundException;
@@ -21,8 +21,8 @@ import org.folio.uk.domain.dto.User;
 import org.folio.uk.domain.dto.UserTenant;
 import org.folio.uk.exception.MultipleEntityException;
 import org.folio.uk.exception.UnprocessableEntityException;
-import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.notify.NotificationService;
+import org.folio.uk.integration.settings.SettingsService;
 import org.folio.uk.integration.users.UserTenantsClient;
 import org.folio.util.StringUtil;
 import org.springframework.stereotype.Service;
@@ -48,7 +48,7 @@ public class ForgottenUsernamePasswordService {
   private static final List<String> DEFAULT_FIELDS_TO_LOCATE_USER =
     Arrays.asList("personal.email", "personal.phone", "personal.mobilePhone", "username");
 
-  private final ConfigurationService configurationService;
+  private final SettingsService settingsService;
   private final PasswordResetService passwordResetService;
   private final NotificationService notificationService;
   private final UserService userService;
@@ -117,14 +117,18 @@ public class ForgottenUsernamePasswordService {
    * @return a list of user fields to use for search
    */
   private List<String> getLocateUserFields(List<String> fieldAliases) {
-    var configsMap = configurationService.queryModuleConfigsByCodes(MODULE_NAME_CONFIG, fieldAliases);
-    if (MapUtils.isEmpty(configsMap)) {
-      return DEFAULT_FIELDS_TO_LOCATE_USER;
+    var settingsKey = fieldAliases == FORGOTTEN_USERNAME_ALIASES
+      ? PasswordResetSetting.FORGOTTEN_USERNAME_FIELDS_KEY
+      : PasswordResetSetting.FORGOTTEN_PASSWORD_FIELDS_KEY;
+    var settingValue = settingsService.getSettings(List.of(settingsKey)).get(settingsKey);
+    if (StringUtils.isNotBlank(settingValue)) {
+      return splitFields(settingValue);
     }
+    return DEFAULT_FIELDS_TO_LOCATE_USER;
+  }
 
-    return configsMap.values().stream()
-      .flatMap(s -> Stream.of(s.split("[^\\w.]+")))
-      .collect(Collectors.toList());
+  private static List<String> splitFields(String value) {
+    return Stream.of(value.split("[^\\w.]+")).collect(Collectors.toList());
   }
 
   /**

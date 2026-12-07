@@ -21,8 +21,6 @@ import org.folio.spring.FolioExecutionContext;
 import org.folio.test.types.UnitTest;
 import org.folio.uk.domain.dto.PasswordReset;
 import org.folio.uk.domain.dto.User;
-import org.folio.uk.integration.configuration.ConfigurationClient;
-import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.keycloak.KeycloakClient;
 import org.folio.uk.integration.keycloak.PasswordResetTokenService;
 import org.folio.uk.integration.keycloak.RealmConfigurationProvider;
@@ -51,7 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(PasswordResetController.class)
 @Import({ControllerTestConfiguration.class, PasswordResetController.class, PasswordResetService.class,
   PasswordResetTokenService.class, NotificationService.class, PasswordValidationService.class,
-  ConfigurationService.class, LoginService.class})
+  LoginService.class})
 class PasswordResetControllerTest {
 
   private static final String PASSWORD_RESET_ACTION_ID = "5ac3b82d-a7d4-43a0-8285-104e84e01274";
@@ -64,7 +62,6 @@ class PasswordResetControllerTest {
   @Autowired private MockMvc mockMvc;
   @MockitoBean private UsersClient usersClient;
   @MockitoBean private LoginClient loginClient;
-  @MockitoBean private ConfigurationClient configurationClient;
   @MockitoBean private KeycloakClient keycloakClient;
   @MockitoBean private NotificationClient notificationClient;
   @MockitoBean private PasswordValidatorClient passwordValidatorClient;
