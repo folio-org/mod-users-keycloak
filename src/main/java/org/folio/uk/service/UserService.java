@@ -31,6 +31,7 @@ import org.folio.uk.domain.dto.ServicePointUser;
 import org.folio.uk.domain.dto.User;
 import org.folio.uk.domain.dto.Users;
 import org.folio.uk.domain.model.UserType;
+import org.folio.uk.exception.RequestValidationException;
 import org.folio.uk.integration.inventory.ServicePointsClient;
 import org.folio.uk.integration.inventory.ServicePointsUserClient;
 import org.folio.uk.integration.keycloak.KeycloakException;
@@ -223,13 +224,12 @@ public class UserService {
   }
 
   private UUID getUserId() {
-    var userIdFromHeader = folioExecutionContext.getUserId();
     var userIdFromToken = extractUserId(folioExecutionContext.getToken());
-    if (userIdFromHeader == null && userIdFromToken == null) {
-      throw new EntityNotFoundException("User id was not found in header or token");
+    if (userIdFromToken == null) {
+      throw new RequestValidationException("User id was not found in token", "X-Okapi-Token", "invalid");
     }
 
-    return userIdFromHeader != null ? userIdFromHeader : userIdFromToken;
+    return userIdFromToken;
   }
 
   private ServicePointUser fetchServicePointUser(UUID userId) {
@@ -282,12 +282,15 @@ public class UserService {
     }
     try {
       return fromString(payload.getString("user_id"));
-    } catch (JSONException e) {
+    } catch (JSONException | IllegalArgumentException e) {
       return null;
     }
   }
 
   private JSONObject parseTokenPayload(String token) {
+    if (StringUtils.isBlank(token)) {
+      return null;
+    }
     String[] tokenParts = token.split("\\.");
     if (tokenParts.length != 3) {
       return null;
@@ -298,7 +301,7 @@ public class UserService {
       String decodedJson = new String(decodedJsonBytes);
 
       return new JSONObject(decodedJson);
-    } catch (JSONException e) {
+    } catch (JSONException | IllegalArgumentException e) {
       return null;
     }
   }
