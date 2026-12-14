@@ -1,11 +1,7 @@
 package org.folio.uk.service;
 
-import static org.folio.uk.service.ForgottenUsernamePasswordService.FORGOTTEN_PASSWORD_ALIASES;
-import static org.folio.uk.service.ForgottenUsernamePasswordService.FORGOTTEN_USERNAME_ALIASES;
-import static org.folio.uk.service.ForgottenUsernamePasswordService.MODULE_NAME_CONFIG;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -25,8 +21,8 @@ import org.folio.uk.domain.dto.User;
 import org.folio.uk.domain.dto.UserTenant;
 import org.folio.uk.domain.dto.UserTenantCollection;
 import org.folio.uk.domain.dto.Users;
-import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.notify.NotificationService;
+import org.folio.uk.integration.settings.SettingsService;
 import org.folio.uk.integration.users.UserTenantsClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,7 +47,7 @@ class ForgottenUsernamePasswordServiceTest {
   );
 
   @InjectMocks private ForgottenUsernamePasswordService service;
-  @Mock private ConfigurationService configurationService;
+  @Mock private SettingsService settingsService;
   @Mock private PasswordResetService passwordResetService;
   @Mock private NotificationService notificationService;
   @Mock private UserService userService;
@@ -60,36 +56,35 @@ class ForgottenUsernamePasswordServiceTest {
   @Mock private UserTenantsClient userTenantsClient;
 
   @Test
-  void resetForgottenPassword_positive_locateUserByAvailableConfigs() {
-    when(configurationService.queryModuleConfigsByCodes(MODULE_NAME_CONFIG, FORGOTTEN_PASSWORD_ALIASES))
-      .thenReturn(Map.of("phoneNumber", "personal.phone"));
+  void resetForgottenPassword_positive_locateUserBySettings() {
+    when(settingsService.getSettings(List.of("userName", "phoneNumber", "email")))
+      .thenReturn(Map.of("userName", "username", "email", "personal.email"));
     when(userTenantsClient.getOne()).thenReturn(new UserTenantCollection().totalRecords(0));
-    when(userService.findUsers(anyString(), anyInt()))
-      .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
-
-    service.resetForgottenPassword(new Identifier().id("te*st"));
-
-    verify(userService).findUsers(eq("personal.phone==\"te\\*st\""), eq(2));
-    verify(passwordResetService).sendPasswordRestLink(eq(TEST_USER_ID));
-  }
-
-  @Test
-  void resetForgottenPassword_positive_locateUserByDefaultConfigs() {
-    mockSingleTenantMode(FORGOTTEN_PASSWORD_ALIASES);
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
 
     service.resetForgottenPassword(new Identifier().id("test"));
 
-    verify(userService).findUsers(eq(
-        "personal.email==\"test\" or personal.phone==\"test\" or personal.mobilePhone==\"test\" or username==\"test\""),
-      eq(2));
-    verify(passwordResetService).sendPasswordRestLink(eq(TEST_USER_ID));
+    verify(userService).findUsers("username==\"test\" or personal.email==\"test\"", 2);
+  }
+
+  @Test
+  void resetForgottenPassword_positive_locateUserByDefaultConfigs() {
+    mockSingleTenantMode();
+    when(userService.findUsers(anyString(), anyInt()))
+      .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
+
+    service.resetForgottenPassword(new Identifier().id("test"));
+
+    verify(userService).findUsers(
+        "personal.email==\"test\" or personal.phone==\"test\" or personal.mobilePhone==\"test\" or username==\"test\"",
+      2);
+    verify(passwordResetService).sendPasswordRestLink(TEST_USER_ID);
   }
 
   @Test
   void resetForgottenPassword_negative_multipleUsersFound() {
-    mockSingleTenantMode(FORGOTTEN_PASSWORD_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(2).addUsersItem(TEST_USER).addUsersItem(new User().username("another")));
 
@@ -102,7 +97,7 @@ class ForgottenUsernamePasswordServiceTest {
   void resetForgottenPassword_negative_inactiveUser() {
     var inactiveUser = new User().active(false).username("test").id(UUID.randomUUID());
 
-    mockSingleTenantMode(FORGOTTEN_PASSWORD_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(1).addUsersItem(inactiveUser));
 
@@ -112,37 +107,49 @@ class ForgottenUsernamePasswordServiceTest {
   }
 
   @Test
-  void recoverForgottenUsername_positive_locateUserByAvailableConfigs() {
-    when(configurationService.queryModuleConfigsByCodes(MODULE_NAME_CONFIG, FORGOTTEN_USERNAME_ALIASES))
-      .thenReturn(Map.of("email", "personal.email"));
+  void recoverForgottenUsername_positive_locateUserBySettings() {
+    when(settingsService.getSettings(List.of("phoneNumber", "email")))
+      .thenReturn(Map.of("phoneNumber", "personal.phone, personal.mobilePhone", "email", "personal.email"));
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
-    when(userTenantsClient.getOne())
-      .thenReturn(new UserTenantCollection().totalRecords(0));
+    when(userTenantsClient.getOne()).thenReturn(new UserTenantCollection().totalRecords(0));
 
     service.recoverForgottenUsername(new Identifier().id("test"));
 
-    verify(userService).findUsers(eq("personal.email==\"test\""), eq(2));
-    verify(notificationService).sendLocateUserNotification(eq(TEST_USER));
+    verify(userService).findUsers(
+      "personal.phone==\"test\" or personal.mobilePhone==\"test\" or personal.email==\"test\"", 2);
+  }
+
+  @Test
+  void recoverForgottenUsername_positive_separatorsAndBlankValuesAreIgnored() {
+    when(settingsService.getSettings(List.of("phoneNumber", "email")))
+      .thenReturn(Map.of("phoneNumber", " , personal.phone ;personal.mobilePhone,", "email", "  "));
+    when(userService.findUsers(anyString(), anyInt()))
+      .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
+    when(userTenantsClient.getOne()).thenReturn(new UserTenantCollection().totalRecords(0));
+
+    service.recoverForgottenUsername(new Identifier().id("test"));
+
+    verify(userService).findUsers("personal.phone==\"test\" or personal.mobilePhone==\"test\"", 2);
   }
 
   @Test
   void recoverForgottenUsername_positive_locateUserByDefaultConfigs() {
-    mockSingleTenantMode(FORGOTTEN_USERNAME_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
 
     service.recoverForgottenUsername(new Identifier().id("test"));
 
-    verify(userService).findUsers(eq(
-        "personal.email==\"test\" or personal.phone==\"test\" or personal.mobilePhone==\"test\" or username==\"test\""),
-      eq(2));
-    verify(notificationService).sendLocateUserNotification(eq(TEST_USER));
+    verify(userService).findUsers(
+        "personal.email==\"test\" or personal.phone==\"test\" or personal.mobilePhone==\"test\" or username==\"test\"",
+      2);
+    verify(notificationService).sendLocateUserNotification(TEST_USER);
   }
 
   @Test
   void recoverForgottenUsername_negative_multipleUsersFound() {
-    mockSingleTenantMode(FORGOTTEN_USERNAME_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(2).addUsersItem(TEST_USER).addUsersItem(new User().username("another")));
 
@@ -285,7 +292,7 @@ class ForgottenUsernamePasswordServiceTest {
 
   @Test
   void recoverForgottenUsername_singleTenant_negative_noUsersFound() {
-    mockSingleTenantMode(FORGOTTEN_USERNAME_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(0));
 
@@ -296,7 +303,7 @@ class ForgottenUsernamePasswordServiceTest {
 
   @Test
   void resetForgottenPassword_singleTenant_negative_noUsersFound() {
-    mockSingleTenantMode(FORGOTTEN_PASSWORD_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(0));
 
@@ -312,7 +319,7 @@ class ForgottenUsernamePasswordServiceTest {
       .userTenants(Collections.emptyList());
 
     when(userTenantsClient.getOne()).thenReturn(emptyCollection);
-    mockSingleTenantMode(FORGOTTEN_PASSWORD_ALIASES);
+    mockSingleTenantMode();
     when(userService.findUsers(anyString(), anyInt()))
       .thenReturn(new Users().totalRecords(1).addUsersItem(TEST_USER));
 
@@ -347,9 +354,7 @@ class ForgottenUsernamePasswordServiceTest {
     when(folioExecutionContext.getAllHeaders()).thenReturn(OKAPI_HEADERS);
   }
 
-  private void mockSingleTenantMode(List<String> aliases) {
-    when(configurationService.queryModuleConfigsByCodes(MODULE_NAME_CONFIG, aliases))
-      .thenReturn(Collections.emptyMap());
+  private void mockSingleTenantMode() {
     when(userTenantsClient.getOne()).thenReturn(new UserTenantCollection().totalRecords(0));
   }
 }

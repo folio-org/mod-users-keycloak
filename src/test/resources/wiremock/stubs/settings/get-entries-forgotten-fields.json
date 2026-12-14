@@ -1,0 +1,15 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/settings/entries",
+    "queryParameters": { "query": { "contains": "userName" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": { "items": [ { "key": "userName", "value": "username" }, { "key": "email", "value": "personal.email" } ], "resultInfo": { "totalRecords": 2 } }
+  }
+}
