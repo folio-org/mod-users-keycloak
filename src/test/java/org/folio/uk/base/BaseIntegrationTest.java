@@ -21,6 +21,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.SneakyThrows;
@@ -205,7 +206,7 @@ public abstract class BaseIntegrationTest extends BaseBackendIntegrationTest {
   @SneakyThrows
   @SuppressWarnings("SameParameterValue")
   protected static void enableTenant(String tenantId) {
-    enableTenant(tenantId, java.util.List.of(), () -> {});
+    enableTenant(tenantId, List.of(), () -> {});
   }
 
   /**
@@ -213,7 +214,7 @@ public abstract class BaseIntegrationTest extends BaseBackendIntegrationTest {
    * tenant call and before WireMock is reset, so it may inspect recorded requests.
    */
   @SneakyThrows
-  protected static void enableTenant(String tenantId, java.util.List<String> extraStubs, Runnable beforeReset) {
+  protected static void enableTenant(String tenantId, List<String> extraStubs, Runnable beforeReset) {
     wmAdminClient.addStubMapping(readString(tenantId, "wiremock/stubs/users/%s/create-system-user.json"));
     wmAdminClient.addStubMapping(TestUtils.readString("wiremock/stubs/config/get-usersbl-entries-empty.json"));
     for (var stub : extraStubs) {
