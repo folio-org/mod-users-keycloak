@@ -6,12 +6,13 @@ import static org.folio.spring.utils.FolioExecutionContextUtils.prepareContextFo
 import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.folio.spring.FolioExecutionContext;
 import org.folio.spring.FolioModuleMetadata;
 import org.folio.spring.exception.NotFoundException;
@@ -21,8 +22,8 @@ import org.folio.uk.domain.dto.User;
 import org.folio.uk.domain.dto.UserTenant;
 import org.folio.uk.exception.MultipleEntityException;
 import org.folio.uk.exception.UnprocessableEntityException;
-import org.folio.uk.integration.configuration.ConfigurationService;
 import org.folio.uk.integration.notify.NotificationService;
+import org.folio.uk.integration.settings.SettingsService;
 import org.folio.uk.integration.users.UserTenantsClient;
 import org.folio.util.StringUtil;
 import org.springframework.stereotype.Service;
@@ -32,14 +33,15 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ForgottenUsernamePasswordService {
 
-  public static final String MODULE_NAME_CONFIG = "USERSBL";
   private static final String LOCATE_USER_USERNAME = "userName";
   private static final String LOCATE_USER_PHONE_NUMBER = "phoneNumber";
   private static final String LOCATE_USER_EMAIL = "email";
-  public static final List<String> FORGOTTEN_USERNAME_ALIASES =
+  private static final List<String> FORGOTTEN_USERNAME_ALIASES =
     Arrays.asList(LOCATE_USER_PHONE_NUMBER, LOCATE_USER_EMAIL);
   public static final List<String> FORGOTTEN_PASSWORD_ALIASES =
     Arrays.asList(LOCATE_USER_USERNAME, LOCATE_USER_PHONE_NUMBER, LOCATE_USER_EMAIL);
+
+  private static final Pattern FIELD_SEPARATOR = Pattern.compile("[^\\w.]+");
 
   private static final String FORGOTTEN_USERNAME_ERROR_KEY = "forgotten.username.found.multiple.users";
   private static final String FORGOTTEN_PASSWORD_ERROR_KEY = "forgotten.password.found.multiple.users";
@@ -48,7 +50,7 @@ public class ForgottenUsernamePasswordService {
   private static final List<String> DEFAULT_FIELDS_TO_LOCATE_USER =
     Arrays.asList("personal.email", "personal.phone", "personal.mobilePhone", "username");
 
-  private final ConfigurationService configurationService;
+  private final SettingsService settingsService;
   private final PasswordResetService passwordResetService;
   private final NotificationService notificationService;
   private final UserService userService;
@@ -111,20 +113,21 @@ public class ForgottenUsernamePasswordService {
   }
 
   /**
-   * Maps aliases to configuration parameters.
+   * Maps aliases to the user fields to search in. Each alias is the key of a mod-settings entry whose value lists
+   * fields, for example {@code phoneNumber -> "personal.phone, personal.mobilePhone"}.
    *
    * @param fieldAliases - a list of aliases
-   * @return a list of user fields to use for search
+   * @return a list of user fields to use for search, or the defaults when no alias has a value
    */
   private List<String> getLocateUserFields(List<String> fieldAliases) {
-    var configsMap = configurationService.queryModuleConfigsByCodes(MODULE_NAME_CONFIG, fieldAliases);
-    if (MapUtils.isEmpty(configsMap)) {
-      return DEFAULT_FIELDS_TO_LOCATE_USER;
-    }
-
-    return configsMap.values().stream()
-      .flatMap(s -> Stream.of(s.split("[^\\w.]+")))
-      .collect(Collectors.toList());
+    var settings = settingsService.getSettings(fieldAliases);
+    var fields = fieldAliases.stream()
+      .map(settings::get)
+      .filter(Objects::nonNull)
+      .flatMap(FIELD_SEPARATOR::splitAsStream)
+      .filter(StringUtils::isNotBlank)
+      .toList();
+    return fields.isEmpty() ? DEFAULT_FIELDS_TO_LOCATE_USER : fields;
   }
 
   /**

@@ -1,0 +1,41 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/settings/entries",
+    "queryParameters": {
+      "query": {
+        "contains": "resetPasswordPath"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "items": [
+        {
+          "key": "resetPasswordLinkExpirationTime",
+          "value": 15
+        },
+        {
+          "key": "resetPasswordLinkExpirationUnitOfTime",
+          "value": "minutes"
+        },
+        {
+          "key": "putResetTokenInQueryParams",
+          "value": true
+        },
+        {
+          "key": "forgotPasswordPath",
+          "value": ["/ignored"]
+        }
+      ],
+      "resultInfo": {
+        "totalRecords": 4
+      }
+    }
+  }
+}

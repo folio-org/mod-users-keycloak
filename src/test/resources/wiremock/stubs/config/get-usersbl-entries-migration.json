@@ -1,0 +1,102 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/configurations/entries",
+    "queryParameters": {
+      "query": {
+        "equalTo": "module==USERSBL"
+      }
+    },
+    "headers": {
+      "x-okapi-tenant": {
+        "equalTo": "testtenant"
+      },
+      "x-okapi-token": {
+        "equalTo": "X-Okapi-Token test value"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "configs": [
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "RESET_PASSWORD_UI_PATH",
+          "default": false,
+          "enabled": true,
+          "value": "/migrated-reset"
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "FOLIO_HOST",
+          "default": false,
+          "enabled": true,
+          "value": "http://migrated-host"
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "FORGOT_PASSWORD_UI_PATH",
+          "default": false,
+          "enabled": false,
+          "value": "/disabled-forgot"
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "RESET_PASSWORD_LINK_EXPIRATION_TIME",
+          "default": false,
+          "enabled": true
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "PUT_RESET_TOKEN_IN_QUERY_PARAMS",
+          "default": false,
+          "enabled": true,
+          "value": "   "
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "UNKNOWN_CODE",
+          "default": false,
+          "enabled": true,
+          "value": "unknown"
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "phoneNumber",
+          "default": false,
+          "enabled": true,
+          "value": "personal.phone"
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "email",
+          "default": false,
+          "enabled": true,
+          "value": "personal.email"
+        },
+        {
+          "module": "USERSBL",
+          "configName": "x",
+          "code": "userName",
+          "default": false,
+          "enabled": false,
+          "value": "username"
+        }
+      ],
+      "totalRecords": 9
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPath": "/settings/entries",
+    "queryParameters": {
+      "query": {
+        "contains": "scope==mod-users-keycloak.config.manage"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": { "items": [], "resultInfo": { "totalRecords": 0 } }
+  }
+}

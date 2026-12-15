@@ -1,13 +1,14 @@
 {
   "request": {
     "method": "GET",
-    "urlPath": "/configurations/entries",
-    "queryParameters": {
-      "query": { "equalTo": "module==USERSBL" }
-    },
+    "urlPath": "/users",
     "headers": {
       "x-okapi-tenant": { "equalTo": "diku" },
       "x-okapi-token": { "equalTo": "X-Okapi-Token test value" }
+    },
+    "queryParameters": {
+      "query": { "contains": "personal.email==\"diku_admin\"" },
+      "limit": { "equalTo": "2" }
     }
   },
   "response": {
@@ -16,14 +17,11 @@
       "Content-Type": "application/json"
     },
     "jsonBody": {
-      "configs": [
+      "users": [
         {
-          "module": "USERSBL",
-          "configName": "validation_rules",
-          "code": "PUT_RESET_TOKEN_IN_QUERY_PARAMS",
-          "default": true,
-          "enabled": true,
-          "value": "true"
+          "username": "diku_admin",
+          "id": "d3958402-2f80-421b-a527-9933245a3556",
+          "active": true
         }
       ],
       "totalRecords": 1
