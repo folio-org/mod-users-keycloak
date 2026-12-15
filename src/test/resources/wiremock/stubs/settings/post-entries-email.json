@@ -13,7 +13,7 @@
     },
     "bodyPatterns": [
       {
-        "matchesJsonPath": "$[?(@.scope == 'mod-users-keycloak' && @.key == 'email' && @.value == 'personal.email' && @.id =~ /.+/)]"
+        "matchesJsonPath": "$[?(@.scope == 'mod-users-keycloak.config.manage' && @.key == 'email' && @.value == 'personal.email' && @.id =~ /.+/)]"
       }
     ]
   },

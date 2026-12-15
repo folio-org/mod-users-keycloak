@@ -2,7 +2,12 @@
   "priority": 10,
   "request": {
     "method": "GET",
-    "urlPath": "/settings/entries"
+    "urlPath": "/settings/entries",
+    "queryParameters": {
+      "query": {
+        "contains": "scope==mod-users-keycloak.config.manage"
+      }
+    }
   },
   "response": {
     "status": 200,

@@ -31,7 +31,8 @@ public class SettingsService {
   }
 
   /**
-   * Reads mod-settings entries of scope mod-users-keycloak and returns them as a map of setting key to setting value.
+   * Reads mod-settings entries of scope mod-users-keycloak.config.manage and returns them as a map of setting key to
+   * setting value.
    *
    * <p>Example:
    * <pre>
@@ -47,7 +48,7 @@ public class SettingsService {
   }
 
   /**
-   * Returns those of the candidate keys that already have an entry in scope mod-users-keycloak.
+   * Returns those of the candidate keys that already have an entry in scope mod-users-keycloak.config.manage.
    *
    * <p>For example, with candidate keys {@code [resetPasswordPath, email]} and only {@code resetPasswordPath} already
    * stored, the result is {@code [resetPasswordPath]}.
