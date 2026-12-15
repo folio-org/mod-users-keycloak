@@ -19,7 +19,7 @@ Version 2.0. See the file "[LICENSE](LICENSE)" for more information.
     * [Vault](#vault)
     * [Folio Secure Store Proxy (FSSP)](#folio-secure-store-proxy-fssp)
   * [Keycloak environment variables](#keycloak-environment-variables)
-  * [mod-configuration properties](#mod-configuration-properties)
+  * [mod-settings properties](#mod-settings-properties)
 * [Loading of client IDs/secrets](#loading-of-client-idssecrets)
 
 ## Introduction
@@ -201,38 +201,69 @@ Keycloak all configuration properties: https://www.keycloak.org/server/all-confi
 | KC_CLIENT_TLS_TRUSTSTORE_PASSWORD | Truststore password for keycloak clients.                                                                                                                                  |
 | KC_CLIENT_TLS_TRUSTSTORE_TYPE     | Truststore file type for keycloak clients.                                                                                                                                 |
 
-### mod-configuration properties
+### mod-settings properties
 
-Configuration properties must be created for a module: `USERSBL`
+Password reset and forgotten username/password properties are read from `mod-settings` (scope `mod-users-keycloak.config.manage`). When a
+key has no entry, the default value is used.
+
+#### Tenant-init migration from mod-configuration
+
+On every tenant enable/upgrade (`POST /_/tenant`) the module copies eligible `mod-configuration` entries (module
+`USERSBL`) into `mod-settings` at the end of tenant initialization:
+
+* only enabled entries with a non-blank value and a known code are copied; the legacy code to key mapping is in the
+  table below;
+* the forgotten username/password entries (`userName`, `phoneNumber`, `email`) keep their legacy code as the
+  mod-settings key and their value (a list of user field paths) is copied as is;
+* a key that already exists in `mod-settings` is never overwritten, so the migration is idempotent and is retried on
+  each upgrade; there is no done-marker;
+* any failure (for example `mod-configuration` unavailable or a `403` from `mod-settings`) is only logged as an error
+  and never fails the tenant call. Keys deleted from `mod-settings` are therefore copied again at the next upgrade while
+  the `mod-configuration` entry exists, which is never deleted.
+
+The `_tenant` handler needs `configuration.entries.collection.get`, `mod-settings.entries.item.post`,
+`mod-settings.entries.collection.get`, `mod-settings.global.read.mod-users-keycloak.config.manage` and
+`mod-settings.global.write.mod-users-keycloak.config.manage`; `configuration` stays in
+`requires` so that mod-configuration is entitled before this module and its data can be migrated during tenant init.
+
+#### mod-settings
 
 Request example:
 
 ```HTTP
-POST /configurations/entries HTTP/1.1
+POST /settings/entries HTTP/1.1
 Host: <gateway>
 x-okapi-tenant: <tenant_name>
 x-okapi-token: <auth-token>
 
 {
-  "module": "USERSBL",
-  "configName": "resetPassword",
-  "code": "RESET_PASSWORD_LINK_EXPIRATION_TIME",
-  "description": "A duration value when the reset password token will be expired",
-  "default": true,
-  "enabled": true,
+  "scope": "mod-users-keycloak.config.manage",
+  "key": "resetPasswordLinkExpirationTime",
   "value": "24"
 }
 ```
 
-> **_NOTE:_** Fields `code` and `value` are mandatory, if any of them are not specified - default value will be used.
+| Key                                   | Legacy mod-configuration code               | Default value    | Description                                                                                                                                 |
+|:--------------------------------------|:--------------------------------------------|:-----------------|:--------------------------------------------------------------------------------------------------------------------------------------------|
+| resetPasswordPath                     | RESET_PASSWORD_UI_PATH                      | /reset-password  | Reset password UI path, added to the base URL; default comes from application property `reset-password.ui-path.default`                     |
+| forgotPasswordPath                    | FORGOT_PASSWORD_UI_PATH                     | /forgot-password | Forgot password UI path, added to the base URL; default comes from application property `forgot-password.ui-path.default`                   |
+| resetPasswordLinkExpirationTime       | RESET_PASSWORD_LINK_EXPIRATION_TIME         | 24               | Reset link expiration duration                                                                                                              |
+| resetPasswordLinkExpirationUnitOfTime | RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME | hours            | Reset link expiration unit                                                                                                                  |
+| putResetTokenInQueryParams            | PUT_RESET_TOKEN_IN_QUERY_PARAMS             | false            | `true` to pass the reset token as a query parameter; `false` or not set to include it in the path                                           |
+| userName                              | userName                                    | -                | User field path used to locate a user for forgotten password, e.g. `username`                                                               |
+| phoneNumber                           | phoneNumber                                 | -                | User field paths used to locate a user for forgotten username and password, separated by comma, e.g. `personal.phone, personal.mobilePhone` |
+| email                                 | email                                       | -                | User field path used to locate a user for forgotten username and password, e.g. `personal.email`                                            |
 
-| Name                                        |   Default value    | Description                                                                                                                                       |
-|:--------------------------------------------|:------------------:|:--------------------------------------------------------------------------------------------------------------------------------------------------|
-| RESET_PASSWORD_UI_PATH                      |  /reset-password   | UI path, added to the base URL, took value firstly from `mod-configuration`, then from application property `reset-password.ui-path.default`      |
-| RESET_PASSWORD_LINK_EXPIRATION_TIME         |         24         | A duration value when the reset password token will be expired                                                                                    |
-| RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME |       hours        | A duration unit when the reset password token will be expired                                                                                     |
-| PUT_RESET_TOKEN_IN_QUERY_PARAMS             |       false        | Defines if reset token will be included in the path (if value is not set or set as `false`) or as a query parameter (if value is set to a `true`) |
-| FORGOT_PASSWORD_UI_PATH                     |  /forgot-password  | UI path, added to the base URL, took value firstly from `mod-configuration`, then from application property `forgot-password.ui-path.default`     |
+Forgotten username searches the fields of `phoneNumber` and `email`; forgotten password searches `userName`, `phoneNumber`
+and `email`. When none of these has a value, the defaults `personal.email`, `personal.phone`, `personal.mobilePhone` and
+`username` are used.
+
+Values may be strings, numbers or booleans; an entry with an array or object value is ignored and the default is used.
+
+The host of the reset and forgot-password links comes from mod-settings `GET /base-url`
+
+Required permissions: `mod-settings.global.read.mod-users-keycloak.config.manage` to read and
+`mod-settings.global.write.mod-users-keycloak.config.manage` to write entries.
 
 ## Loading of client IDs/secrets
 
