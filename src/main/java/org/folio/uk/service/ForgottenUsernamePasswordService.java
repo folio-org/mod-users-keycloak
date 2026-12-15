@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -40,6 +40,8 @@ public class ForgottenUsernamePasswordService {
     Arrays.asList(LOCATE_USER_PHONE_NUMBER, LOCATE_USER_EMAIL);
   public static final List<String> FORGOTTEN_PASSWORD_ALIASES =
     Arrays.asList(LOCATE_USER_USERNAME, LOCATE_USER_PHONE_NUMBER, LOCATE_USER_EMAIL);
+
+  private static final Pattern FIELD_SEPARATOR = Pattern.compile("[^\\w.]+");
 
   private static final String FORGOTTEN_USERNAME_ERROR_KEY = "forgotten.username.found.multiple.users";
   private static final String FORGOTTEN_PASSWORD_ERROR_KEY = "forgotten.password.found.multiple.users";
@@ -122,7 +124,7 @@ public class ForgottenUsernamePasswordService {
     var fields = fieldAliases.stream()
       .map(settings::get)
       .filter(Objects::nonNull)
-      .flatMap(value -> Stream.of(value.split("[^\\w.]+")))
+      .flatMap(FIELD_SEPARATOR::splitAsStream)
       .filter(StringUtils::isNotBlank)
       .toList();
     return fields.isEmpty() ? DEFAULT_FIELDS_TO_LOCATE_USER : fields;
