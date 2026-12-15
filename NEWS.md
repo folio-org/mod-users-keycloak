@@ -21,6 +21,7 @@
 * Set the Keycloak `tenant_name` attribute to the current tenant during users migration instead of reading it from `/user-tenants` ([MODUSERSKC-80](https://folio-org.atlassian.net/browse/MODUSERSKC-80))
 * Include forgotPasswordLink in create/reset password emails so "request a new link" works ([MODUSERSKC-180](https://folio-org.atlassian.net/browse/MODUSERSKC-180))
 * Handle brief connectivity interruptions during Postgres reboots (EUREKA-935)
+* Resolve the `/users-keycloak/_self` user only from the access token's `user_id` claim, ignoring `X-Okapi-User-Id`; return 400 for a missing or malformed token ([MODUSERSKC-183](https://folio-org.atlassian.net/browse/MODUSERSKC-183))
 ---
 
 ## Version `v4.0.0` (17.04.2026)
