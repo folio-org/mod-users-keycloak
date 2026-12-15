@@ -148,6 +148,30 @@ class GeneratePasswordResetLinkIT extends BaseIntegrationTest {
 
   @Test
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-non-string-values.json")
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
+  @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")
+  @WireMockStub(scripts = "/wiremock/stubs/login/reset-existing-password.json")
+  @WireMockStub(scripts = "/wiremock/stubs/notify/create-password-reset-notification.json")
+  void shouldUseNumberAndBooleanSettingValuesAndIgnoreNonScalarOnes() throws Exception {
+    var expectedLink = MOCK_FOLIO_UI_HOST + DEFAULT_UI_URL
+      + "?resetToken=" + RESET_PASSWORD_TOKEN
+      + "&tenant=" + TEST_TENANT;
+
+    callGeneratePasswordResetLink()
+      .andExpectAll(status().isOk(), jsonPath("$.link", is(expectedLink)));
+
+    var notification = ArgumentCaptor.forClass(Notification.class);
+    verify(notificationClient).sendNotification(notification.capture());
+    var context = notification.getValue().getContext().getAdditionalProperties();
+    assertThat(context)
+      .containsEntry("expirationTime", EXPIRATION_TIME_MINUTES)
+      .containsEntry("expirationUnitOfTime", EXPIRATION_UNIT_OF_TIME_MINUTES)
+      .containsEntry("forgotPasswordLink", DEFAULT_FORGOT_PASSWORD_LINK);
+  }
+
+  @Test
+  @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-empty.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-entries-expiration-minutes.json")
   @WireMockStub(scripts = "/wiremock/stubs/settings/get-base-url.json")
   @WireMockStub(scripts = "/wiremock/stubs/users/get-diku-user.json")

@@ -40,6 +40,18 @@ class SettingsServiceTest {
   }
 
   @Test
+  void getSettings_positive_scalarValuesAreTextAndNonScalarIgnored() {
+    var entries = new SettingsEntries(List.of(new SettingsEntry("a", 24), new SettingsEntry("b", true),
+      new SettingsEntry("c", List.of("x")), new SettingsEntry("d", Map.of("k", "v"))));
+    when(settingsClient.getEntries("scope==mod-users-keycloak.config.manage and (key==a or key==b or key==c or key==d)",
+      4)).thenReturn(entries);
+
+    var result = settingsService.getSettings(List.of("a", "b", "c", "d"));
+
+    assertThat(result).isEqualTo(Map.of("a", "24", "b", "true"));
+  }
+
+  @Test
   void getSettings_positive_noItems() {
     when(settingsClient.getEntries(QUERY, 2)).thenReturn(new SettingsEntries(List.of()));
 

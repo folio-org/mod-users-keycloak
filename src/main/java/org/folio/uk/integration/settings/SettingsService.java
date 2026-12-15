@@ -43,8 +43,8 @@ public class SettingsService {
   public Map<String, String> getSettings(Collection<String> keys) {
     return findEntries(keys)
       .stream()
-      .filter(entry -> entry.value() != null)
-      .collect(Collectors.toMap(SettingsEntry::key, SettingsEntry::value, (first, second) -> second));
+      .flatMap(entry -> entry.textValue().map(text -> Map.entry(entry.key(), text)).stream())
+      .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, second) -> second));
   }
 
   /**
