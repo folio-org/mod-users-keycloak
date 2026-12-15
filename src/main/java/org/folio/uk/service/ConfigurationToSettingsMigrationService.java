@@ -39,8 +39,8 @@ public class ConfigurationToSettingsMigrationService {
         .filter(entry -> !existingKeys.contains(entry.getKey()))
         .forEach(entry -> createQuietly(entry.getKey(), entry.getValue()));
     } catch (RuntimeException e) {
-      log.warn("Failed to migrate mod-configuration entries to mod-settings for tenant {}: {}",
-        folioExecutionContext.getTenantId(), e.getMessage());
+      log.error("Failed to migrate mod-configuration entries to mod-settings for tenant {}",
+        folioExecutionContext.getTenantId(), e);
     }
   }
 
@@ -48,7 +48,7 @@ public class ConfigurationToSettingsMigrationService {
     try {
       settingsService.createEntry(key, value);
     } catch (RuntimeException e) {
-      log.warn("Failed to migrate setting {} to mod-settings for tenant {}", key,
+      log.error("Failed to migrate setting {} to mod-settings for tenant {}", key,
         folioExecutionContext.getTenantId(), e);
     }
   }
