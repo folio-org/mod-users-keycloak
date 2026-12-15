@@ -1,3 +1,8 @@
+## Version `v4.0.6` (IN PROGRESS)
+### Changes:
+* Resolve the `/users-keycloak/_self` user only from the access token's `user_id` claim, ignoring `X-Okapi-User-Id`; return 400 for a missing or malformed token ([MODUSERSKC-183](https://folio-org.atlassian.net/browse/MODUSERSKC-183))
+---
+
 ## Version `v4.0.5` (02.11.2026)
 ### Changes:
 * Add DeployConfig.json following ADR-0013 module configuration management ([MODUSERSKC-172](https://folio-org.atlassian.net/browse/MODUSERSKC-172))

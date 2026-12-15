@@ -195,12 +195,29 @@ class UserIT extends BaseIntegrationTest {
     "/wiremock/stubs/inventory/get-service-points-user.json",
     "/wiremock/stubs/inventory/get-service-point.json"
   })
-  void getBySelf_positive_onlyHeader() throws Exception {
-    var response = mockMvc.perform(get("/users-keycloak/_self?include=groups")
+  void getBySelf_negative_onlyHeader() throws Exception {
+    mockMvc.perform(get("/users-keycloak/_self?include=groups")
         .header(XOkapiHeaders.URL, wmAdminClient.getWireMockUrl())
         .header(TENANT, TENANT_ID)
         .header(XOkapiHeaders.TOKEN, "TOKEN WITH NO USER ID")
         .header(XOkapiHeaders.USER_ID, USER_ID_FROM_TOKEN)
+        .contentType(APPLICATION_JSON))
+      .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @WireMockStub(scripts = {
+    "/wiremock/stubs/users/get-user-by-self.json",
+    "/wiremock/stubs/users/get-all-perms-by-self.json",
+    "/wiremock/stubs/inventory/get-service-points-user.json",
+    "/wiremock/stubs/inventory/get-service-point.json"
+  })
+  void getBySelf_positive_spoofedHeader() throws Exception {
+    var response = mockMvc.perform(get("/users-keycloak/_self?include=groups")
+        .header(XOkapiHeaders.URL, wmAdminClient.getWireMockUrl())
+        .header(TENANT, TENANT_ID)
+        .header(XOkapiHeaders.TOKEN, TOKEN_WITH_USER_ID)
+        .header(XOkapiHeaders.USER_ID, "11111111-2222-4333-8444-555555555555")
         .contentType(APPLICATION_JSON))
       .andExpect(status().isOk())
       .andReturn();
@@ -208,6 +225,7 @@ class UserIT extends BaseIntegrationTest {
     var user = parseResponse(response, CompositeUser.class);
     assertThat(user.getUser().getId()).isEqualTo(USER_ID_FROM_TOKEN);
     assertThat(user.getPermissions().getPermissions()).isEqualTo(List.of("ui.all", "be.all"));
+    assertThat(user.getServicePointsUser().getId()).isEqualTo("e66e30fd-0473-4a3f-910b-7921817eb3ea");
   }
 
   @Test
@@ -237,7 +255,7 @@ class UserIT extends BaseIntegrationTest {
         .header(XOkapiHeaders.URL, wmAdminClient.getWireMockUrl())
         .header(TENANT, TENANT_ID)
         .contentType(APPLICATION_JSON))
-      .andExpect(status().isNotFound());
+      .andExpect(status().isBadRequest());
   }
 
   @Test
