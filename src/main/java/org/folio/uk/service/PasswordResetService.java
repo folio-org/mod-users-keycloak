@@ -74,13 +74,14 @@ public class PasswordResetService {
     var tokenResponse = resetTokenService.generateResetToken(passwordResetActionId);
     var token = tokenResponse.getAccessToken();
 
-    var generatedLink = getGeneratedLink(configMap, token);
+    var baseUrl = getBaseUrl();
+    var generatedLink = getGeneratedLink(configMap, baseUrl, token);
 
     var eventConfigName = Boolean.TRUE.equals(actionResponse.getPasswordExists())
       ? RESET_PASSWORD_EVENT_CONFIG_NAME
       : CREATE_PASSWORD_EVENT_CONFIG_NAME;
 
-    var forgotPasswordLink = getForgotPasswordLink(configMap);
+    var forgotPasswordLink = getForgotPasswordLink(configMap, baseUrl);
 
     notificationService.sendResetLinkNotification(user, generatedLink,
       eventConfigName, etr.expirationTimeFromConfig(), etr.expirationUnitOfTimeFromConfig(),
@@ -119,8 +120,7 @@ public class PasswordResetService {
       .collect(Collectors.toMap(Function.identity(), setting -> settingValues.get(setting.getKey())));
   }
 
-  private String getGeneratedLink(Map<PasswordResetSetting, String> configMap, String token) {
-    var baseUrl = getBaseUrl();
+  private String getGeneratedLink(Map<PasswordResetSetting, String> configMap, String baseUrl, String token) {
     var linkPath = configMap.getOrDefault(RESET_PASSWORD_UI_PATH, resetPasswordUiPathDefault);
     var putTokenInQueryParams = parseBoolean(configMap.getOrDefault(PUT_RESET_TOKEN_IN_QUERY_PARAMS, "false"));
     var tenantId = folioExecutionContext.getTenantId();
@@ -161,11 +161,10 @@ public class PasswordResetService {
     });
   }
 
-  private String getForgotPasswordLink(Map<PasswordResetSetting, String> configMap) {
-    var forgotPasswordLinkHost = getBaseUrl();
+  private String getForgotPasswordLink(Map<PasswordResetSetting, String> configMap, String baseUrl) {
     var forgotPasswordLinkPath = configMap.getOrDefault(
       FORGOT_PASSWORD_UI_PATH, forgotPasswordUiPathDefault);
-    return forgotPasswordLinkHost + forgotPasswordLinkPath;
+    return baseUrl + forgotPasswordLinkPath;
   }
 
   private static ExpirationTimeRecord getExpirationTime(Map<PasswordResetSetting, String> configMap) {

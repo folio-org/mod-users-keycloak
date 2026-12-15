@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -79,6 +80,7 @@ class PasswordResetServiceTest {
     var link = service.sendPasswordRestLink(USER_ID);
 
     assertThat(link).isEqualTo(GENERATED_LINK);
+    verify(settingsService, times(1)).getBaseUrl();
     var forgotPasswordLink = captureForgotPasswordLink(expectedEvent);
     assertThat(forgotPasswordLink).isNotBlank();
     var uri = URI.create(forgotPasswordLink);
