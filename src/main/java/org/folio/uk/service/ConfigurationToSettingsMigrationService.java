@@ -1,7 +1,6 @@
 package org.folio.uk.service;
 
 import static org.folio.uk.service.ForgottenUsernamePasswordService.FORGOTTEN_PASSWORD_ALIASES;
-import static org.folio.uk.service.ForgottenUsernamePasswordService.MODULE_NAME_CONFIG;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -24,6 +23,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class ConfigurationToSettingsMigrationService {
+
+  private static final String MODULE_NAME_CONFIG = "USERSBL";
 
   private final ConfigurationService configurationService;
   private final SettingsService settingsService;

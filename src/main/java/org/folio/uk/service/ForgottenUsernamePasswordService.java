@@ -33,11 +33,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ForgottenUsernamePasswordService {
 
-  public static final String MODULE_NAME_CONFIG = "USERSBL";
   private static final String LOCATE_USER_USERNAME = "userName";
   private static final String LOCATE_USER_PHONE_NUMBER = "phoneNumber";
   private static final String LOCATE_USER_EMAIL = "email";
-  public static final List<String> FORGOTTEN_USERNAME_ALIASES =
+  private static final List<String> FORGOTTEN_USERNAME_ALIASES =
     Arrays.asList(LOCATE_USER_PHONE_NUMBER, LOCATE_USER_EMAIL);
   public static final List<String> FORGOTTEN_PASSWORD_ALIASES =
     Arrays.asList(LOCATE_USER_USERNAME, LOCATE_USER_PHONE_NUMBER, LOCATE_USER_EMAIL);

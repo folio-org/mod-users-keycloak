@@ -18,8 +18,6 @@ public enum PasswordResetSetting {
   RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME("resetPasswordLinkExpirationUnitOfTime"),
   PUT_RESET_TOKEN_IN_QUERY_PARAMS("putResetTokenInQueryParams");
 
-  public static final String SCOPE = "mod-users-keycloak.config.manage";
-
   private final String key;
 
   public static List<PasswordResetSetting> all() {

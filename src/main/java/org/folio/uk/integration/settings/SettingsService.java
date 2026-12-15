@@ -14,12 +14,13 @@ import org.apache.commons.lang3.StringUtils;
 import org.folio.uk.integration.settings.model.BaseUrlResponse;
 import org.folio.uk.integration.settings.model.SettingsEntry;
 import org.folio.uk.integration.settings.model.SettingsEntryRequest;
-import org.folio.uk.service.PasswordResetSetting;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class SettingsService {
+
+  private static final String USERS_KEYCLOAK_SETTINGS_SCOPE = "mod-users-keycloak.config.manage";
 
   private final SettingsClient settingsClient;
 
@@ -58,7 +59,7 @@ public class SettingsService {
   }
 
   public void createEntry(String key, String value) {
-    settingsClient.createEntry(new SettingsEntryRequest(UUID.randomUUID(), PasswordResetSetting.SCOPE, key, value));
+    settingsClient.createEntry(new SettingsEntryRequest(UUID.randomUUID(), USERS_KEYCLOAK_SETTINGS_SCOPE, key, value));
   }
 
   private List<SettingsEntry> findEntries(Collection<String> keys) {
@@ -66,7 +67,7 @@ public class SettingsService {
       return List.of();
     }
     var keysQuery = keys.stream().map(key -> "key==" + key).collect(Collectors.joining(" or "));
-    var query = "scope==" + PasswordResetSetting.SCOPE + " and (" + keysQuery + ")";
+    var query = "scope==" + USERS_KEYCLOAK_SETTINGS_SCOPE + " and (" + keysQuery + ")";
     var response = settingsClient.getEntries(query, keys.size());
     if (response == null || response.items() == null) {
       return List.of();
