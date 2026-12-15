@@ -5,12 +5,18 @@ import static org.folio.uk.domain.dto.ErrorCode.LINK_EXPIRED;
 import static org.folio.uk.domain.dto.ErrorCode.LINK_INVALID;
 import static org.folio.uk.domain.dto.ErrorCode.USER_ABSENT_USERNAME;
 import static org.folio.uk.domain.dto.ErrorCode.USER_NOT_FOUND;
+import static org.folio.uk.service.PasswordResetSetting.FORGOT_PASSWORD_UI_PATH;
+import static org.folio.uk.service.PasswordResetSetting.PUT_RESET_TOKEN_IN_QUERY_PARAMS;
+import static org.folio.uk.service.PasswordResetSetting.RESET_PASSWORD_LINK_EXPIRATION_TIME;
+import static org.folio.uk.service.PasswordResetSetting.RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME;
+import static org.folio.uk.service.PasswordResetSetting.RESET_PASSWORD_UI_PATH;
 import static org.folio.uk.utils.DateConversionUtils.convertDateToMillisecondsOrElseThrow;
 
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -33,14 +39,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class PasswordResetService {
 
-  private static final String UI_PATH_CONFIG_KEY = "RESET_PASSWORD_UI_PATH";
-  private static final String LINK_EXPIRATION_TIME_CONFIG_KEY = "RESET_PASSWORD_LINK_EXPIRATION_TIME";
-  private static final String LINK_EXPIRATION_UNIT_OF_TIME_CONFIG_KEY = "RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME";
-  private static final String PUT_TOKEN_IN_QUERY_PARAMS_CONFIG_KEY = "PUT_RESET_TOKEN_IN_QUERY_PARAMS";
   private static final String LINK_EXPIRATION_TIME_DEFAULT = "24";
   private static final String BASE_URL_DEFAULT = "http://localhost:3000";
   private static final String LINK_EXPIRATION_UNIT_OF_TIME_DEFAULT = "hours";
-  private static final String FORGOT_PASSWORD_UI_PATH_CONFIG_KEY = "FORGOT_PASSWORD_UI_PATH";
 
   private static final String CREATE_PASSWORD_EVENT_CONFIG_NAME = "CREATE_PASSWORD_EVENT";
   private static final String RESET_PASSWORD_EVENT_CONFIG_NAME = "RESET_PASSWORD_EVENT";
@@ -109,19 +110,19 @@ public class PasswordResetService {
       });
   }
 
-  private Map<String, String> getPasswordResetConfigs() {
+  private Map<PasswordResetSetting, String> getPasswordResetConfigs() {
     var settings = PasswordResetSetting.all();
     var settingValues = settingsService.getSettings(settings.stream().map(PasswordResetSetting::getKey).toList());
 
     return settings.stream()
       .filter(setting -> StringUtils.isNotBlank(settingValues.get(setting.getKey())))
-      .collect(Collectors.toMap(PasswordResetSetting::name, setting -> settingValues.get(setting.getKey())));
+      .collect(Collectors.toMap(Function.identity(), setting -> settingValues.get(setting.getKey())));
   }
 
-  private String getGeneratedLink(Map<String, String> configMap, String token) {
+  private String getGeneratedLink(Map<PasswordResetSetting, String> configMap, String token) {
     var baseUrl = getBaseUrl();
-    var linkPath = configMap.getOrDefault(UI_PATH_CONFIG_KEY, resetPasswordUiPathDefault);
-    var putTokenInQueryParams = parseBoolean(configMap.getOrDefault(PUT_TOKEN_IN_QUERY_PARAMS_CONFIG_KEY, "false"));
+    var linkPath = configMap.getOrDefault(RESET_PASSWORD_UI_PATH, resetPasswordUiPathDefault);
+    var putTokenInQueryParams = parseBoolean(configMap.getOrDefault(PUT_RESET_TOKEN_IN_QUERY_PARAMS, "false"));
     var tenantId = folioExecutionContext.getTenantId();
     var template = putTokenInQueryParams ? "%s%s?resetToken=%s&tenant=%s" : "%s%s/%s?tenant=%s";
     return String.format(template, baseUrl, linkPath, token, tenantId);
@@ -160,18 +161,18 @@ public class PasswordResetService {
     });
   }
 
-  private String getForgotPasswordLink(Map<String, String> configMap) {
+  private String getForgotPasswordLink(Map<PasswordResetSetting, String> configMap) {
     var forgotPasswordLinkHost = getBaseUrl();
     var forgotPasswordLinkPath = configMap.getOrDefault(
-      FORGOT_PASSWORD_UI_PATH_CONFIG_KEY, forgotPasswordUiPathDefault);
+      FORGOT_PASSWORD_UI_PATH, forgotPasswordUiPathDefault);
     return forgotPasswordLinkHost + forgotPasswordLinkPath;
   }
 
-  private static PasswordResetService.ExpirationTimeRecord getExpirationTime(Map<String, String> configMap) {
+  private static ExpirationTimeRecord getExpirationTime(Map<PasswordResetSetting, String> configMap) {
     var expirationTimeFromConfig =
-      configMap.getOrDefault(LINK_EXPIRATION_TIME_CONFIG_KEY, LINK_EXPIRATION_TIME_DEFAULT);
+      configMap.getOrDefault(RESET_PASSWORD_LINK_EXPIRATION_TIME, LINK_EXPIRATION_TIME_DEFAULT);
     var expirationUnitOfTimeFromConfig = configMap.getOrDefault(
-      LINK_EXPIRATION_UNIT_OF_TIME_CONFIG_KEY, LINK_EXPIRATION_UNIT_OF_TIME_DEFAULT);
+      RESET_PASSWORD_LINK_EXPIRATION_UNIT_OF_TIME, LINK_EXPIRATION_UNIT_OF_TIME_DEFAULT);
 
     long expirationTime = convertDateToMillisecondsOrElseThrow(expirationTimeFromConfig, expirationUnitOfTimeFromConfig,
       () -> new UnprocessableEntityException("Can't convert time period to milliseconds", LINK_INVALID));
