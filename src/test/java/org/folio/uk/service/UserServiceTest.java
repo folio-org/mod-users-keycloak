@@ -13,7 +13,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -22,6 +24,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE;
 
 import jakarta.persistence.EntityNotFoundException;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,6 +34,7 @@ import org.folio.spring.FolioModuleMetadata;
 import org.folio.test.types.UnitTest;
 import org.folio.uk.domain.dto.User;
 import org.folio.uk.domain.dto.Users;
+import org.folio.uk.exception.RequestValidationException;
 import org.folio.uk.integration.inventory.ServicePointsClient;
 import org.folio.uk.integration.inventory.ServicePointsUserClient;
 import org.folio.uk.integration.inventory.model.ServicePointUserCollection;
@@ -49,6 +53,7 @@ import org.folio.uk.integration.users.UsersClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -296,8 +301,7 @@ class UserServiceTest {
   @Test
   void getUserBySelfReference_positive() {
     var userId = randomUUID();
-    when(folioExecutionContext.getUserId()).thenReturn(userId);
-    when(folioExecutionContext.getToken()).thenReturn("");
+    when(folioExecutionContext.getToken()).thenReturn(jwt(userId));
     when(usersClient.lookupUserById(userId)).thenReturn(Optional.of(mock(User.class)));
     when(servicePointsUserClient.getServicePointsUser(userId)).thenReturn(mock(ServicePointUserCollection.class));
     var permissions = new UserPermissions();
@@ -335,8 +339,7 @@ class UserServiceTest {
     when(user.getType()).thenReturn("shadow");
     when(user.getCustomFields().get(ORIGINAL_TENANT_ID_CUSTOM_FIELD))
       .thenReturn(Map.of(ORIGINAL_TENANT_ID_CUSTOM_FIELD, "testtenant"));
-    when(folioExecutionContext.getUserId()).thenReturn(userId);
-    when(folioExecutionContext.getToken()).thenReturn("");
+    when(folioExecutionContext.getToken()).thenReturn(jwt(userId));
     when(folioExecutionContext.getOkapiHeaders()).thenReturn(Map.ofEntries(
       Map.entry("x-okapi-tenant", List.of("centraltenant"))));
     when(usersClient.lookupUserById(userId)).thenReturn(Optional.of(user));
@@ -377,8 +380,7 @@ class UserServiceTest {
     // No custom Field "originaltenantid"
     when(user.getCustomFields().get(ORIGINAL_TENANT_ID_CUSTOM_FIELD))
       .thenReturn(Map.of());
-    when(folioExecutionContext.getUserId()).thenReturn(userId);
-    when(folioExecutionContext.getToken()).thenReturn("");
+    when(folioExecutionContext.getToken()).thenReturn(jwt(userId));
     when(folioExecutionContext.getOkapiHeaders()).thenReturn(Map.ofEntries(
       Map.entry("x-okapi-tenant", List.of("centraltenant"))));
     when(usersClient.lookupUserById(userId)).thenReturn(Optional.of(user));
@@ -461,8 +463,7 @@ class UserServiceTest {
     when(user.getType()).thenReturn(userType);
     when(user.getCustomFields().get(ORIGINAL_TENANT_ID_CUSTOM_FIELD))
       .thenReturn(Map.of(ORIGINAL_TENANT_ID_CUSTOM_FIELD, "testtenant"));
-    when(folioExecutionContext.getUserId()).thenReturn(userId);
-    when(folioExecutionContext.getToken()).thenReturn("");
+    when(folioExecutionContext.getToken()).thenReturn(jwt(userId));
     when(folioExecutionContext.getOkapiHeaders()).thenReturn(Map.ofEntries(
       Map.entry("x-okapi-tenant", List.of("centraltenant"))));
     when(usersClient.lookupUserById(userId)).thenReturn(Optional.of(user));
@@ -481,6 +482,109 @@ class UserServiceTest {
     assertThat(resultExpanded.getPermissions().getPermissions()).hasSize(1);
     assertThat(resultExpanded.getPermissions().getPermissions().get(0)).isEqualTo(
       Map.of(PERMISSION_NAME_FIELD, "some.permission"));
+  }
+
+  @Test
+  void getUserBySelfReference_positive_spoofedHeaderIgnored() {
+    var tokenUserId = randomUUID();
+    var headerUserId = randomUUID();
+    lenient().when(folioExecutionContext.getUserId()).thenReturn(headerUserId);
+    when(folioExecutionContext.getToken()).thenReturn(jwt(tokenUserId));
+    when(usersClient.lookupUserById(tokenUserId)).thenReturn(Optional.of(mock(User.class)));
+    var servicePointsUser = mock(ServicePointUserCollection.class);
+    when(servicePointsUserClient.getServicePointsUser(tokenUserId)).thenReturn(servicePointsUser);
+    var permissions = new UserPermissions();
+    permissions.setPermissions(List.of("some.permission"));
+    when(userPermissionsClient.getPermissionsForUser(eq(tokenUserId), any(), any())).thenReturn(permissions);
+
+    var result = userService.getUserBySelfReference(List.of(EXPANDED_PERMS), false, false);
+
+    assertThat(result.getPermissions().getUserId()).isEqualTo(tokenUserId.toString());
+    verify(usersClient).lookupUserById(tokenUserId);
+    verify(userPermissionsClient).getPermissionsForUser(eq(tokenUserId), any(), any());
+    verify(servicePointsUserClient).getServicePointsUser(tokenUserId);
+    verify(usersClient, never()).lookupUserById(headerUserId);
+  }
+
+  @Test
+  void getUserBySelfReference_positive_spoofedHeaderIgnored_overrideUserShadow() {
+    var tokenUserId = randomUUID();
+    var headerUserId = randomUUID();
+    var user = mock(User.class);
+    when(user.getId()).thenReturn(tokenUserId);
+    when(user.getUsername()).thenReturn("username-12345");
+    when(user.getType()).thenReturn("shadow");
+    when(user.getCustomFields().get(ORIGINAL_TENANT_ID_CUSTOM_FIELD))
+      .thenReturn(Map.of(ORIGINAL_TENANT_ID_CUSTOM_FIELD, "testtenant"));
+    lenient().when(folioExecutionContext.getUserId()).thenReturn(headerUserId);
+    when(folioExecutionContext.getToken()).thenReturn(jwt(tokenUserId));
+    when(folioExecutionContext.getOkapiHeaders()).thenReturn(Map.ofEntries(
+      Map.entry("x-okapi-tenant", List.of("centraltenant"))));
+    when(usersClient.lookupUserById(tokenUserId)).thenReturn(Optional.of(user));
+    var servicePointsUser = mock(ServicePointUserCollection.class);
+    when(servicePointsUserClient.getServicePointsUser(tokenUserId)).thenReturn(servicePointsUser);
+    var permissions = new UserPermissions();
+    permissions.setPermissions(List.of("some.permission"));
+    when(userPermissionsClient.getPermissionsForUser(eq(tokenUserId), any(), any())).thenReturn(permissions);
+
+    userService.getUserBySelfReference(List.of(EXPANDED_PERMS), true, true);
+
+    verify(usersClient, times(2)).lookupUserById(tokenUserId);
+    verify(userPermissionsClient).getPermissionsForUser(eq(tokenUserId), any(), any());
+    verify(servicePointsUserClient).getServicePointsUser(tokenUserId);
+    verify(usersClient, never()).lookupUserById(headerUserId);
+  }
+
+  @Test
+  void getUserBySelfReference_positive_headerAbsent() {
+    var tokenUserId = randomUUID();
+    lenient().when(folioExecutionContext.getUserId()).thenReturn(null);
+    when(folioExecutionContext.getToken()).thenReturn(jwt(tokenUserId));
+    when(usersClient.lookupUserById(tokenUserId)).thenReturn(Optional.of(mock(User.class)));
+    var servicePointsUser = mock(ServicePointUserCollection.class);
+    when(servicePointsUserClient.getServicePointsUser(tokenUserId)).thenReturn(servicePointsUser);
+    var permissions = new UserPermissions();
+    permissions.setPermissions(List.of("some.permission"));
+    when(userPermissionsClient.getPermissionsForUser(eq(tokenUserId), any(), any())).thenReturn(permissions);
+
+    var result = userService.getUserBySelfReference(List.of(EXPANDED_PERMS), false, false);
+
+    assertThat(result.getPermissions().getUserId()).isEqualTo(tokenUserId.toString());
+    verify(usersClient).lookupUserById(tokenUserId);
+    verify(userPermissionsClient).getPermissionsForUser(eq(tokenUserId), any(), any());
+    verify(servicePointsUserClient).getServicePointsUser(tokenUserId);
+  }
+
+  @ParameterizedTest
+  @NullSource
+  @ValueSource(strings = {"", "   ", "only.two", "a.!!!not-base64!!!.c", "a.bm90LWpzb24.c",
+    "a.e30.c", "a.eyJ1c2VyX2lkIjoibm90LWEtdXVpZCJ9.c"})
+  void getUserBySelfReference_negative_unusableToken(String token) {
+    lenient().when(folioExecutionContext.getUserId()).thenReturn(randomUUID());
+    when(folioExecutionContext.getToken()).thenReturn(token);
+    var expandedPerms = List.of(EXPANDED_PERMS);
+
+    assertThatThrownBy(() -> userService.getUserBySelfReference(expandedPerms, false, false))
+      .isInstanceOf(RequestValidationException.class)
+      .hasMessage("User id was not found in token");
+  }
+
+  @Test
+  void getUserBySelfReference_negative_unknownUser() {
+    var userId = randomUUID();
+    when(folioExecutionContext.getToken()).thenReturn(jwt(userId));
+    when(usersClient.lookupUserById(userId)).thenReturn(Optional.empty());
+    var expandedPerms = List.of(EXPANDED_PERMS);
+
+    assertThatThrownBy(() -> userService.getUserBySelfReference(expandedPerms, false, false))
+      .isInstanceOf(EntityNotFoundException.class);
+    verify(usersClient).lookupUserById(userId);
+  }
+
+  private static String jwt(UUID userId) {
+    var payload = Base64.getUrlEncoder().withoutPadding()
+      .encodeToString(("{\"user_id\":\"" + userId + "\"}").getBytes(UTF_8));
+    return "eyJhbGciOiJub25lIn0." + payload + ".signature";
   }
 
   private static User user() {
