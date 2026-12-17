@@ -1,3 +1,8 @@
+## Version 'v3.0.14' (IN PROGRESS)
+### Changes:
+* Resolve the `/users-keycloak/_self` user only from the access token's `user_id` claim, ignoring `X-Okapi-User-Id`; return 400 for a missing or malformed token ([MODUSERSKC-183](https://folio-org.atlassian.net/browse/MODUSERSKC-183))
+---
+
 ## Version 'v3.0.13' (23.04.2026)
 ### Changes:
 * Filter Kafka messages by tenant entitlements (MODUSERSKC-149)
