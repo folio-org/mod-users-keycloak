@@ -1,4 +1,4 @@
-## Version `v4.0.6` (IN PROGRESS)
+## Version `v4.0.6` (12.23.2026)
 ### Changes:
 * Resolve the `/users-keycloak/_self` user only from the access token's `user_id` claim, ignoring `X-Okapi-User-Id`; return 400 for a missing or malformed token ([MODUSERSKC-183](https://folio-org.atlassian.net/browse/MODUSERSKC-183))
 ---
